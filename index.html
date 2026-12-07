@@ -22,9 +22,9 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 .pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:10px;top:50%;margin-top:-13px;background:none;border:0;font-size:20px}
 .center{text-align:center;margin-top:10px}.center b{color:#0E7A3D;cursor:pointer}
 .right{text-align:right;margin-top:6px}.right b{color:#0E7A3D;cursor:pointer}
-#map{height:380px;width:100%;border:2px solid #111;margin-top:12px;border-radius:6px;z-index:1}
+#map{height:420px;width:100%;border:2px solid #111;margin-top:12px;border-radius:6px;z-index:1}
 .map-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-.map-btns button{padding:8px 12px;border-radius:20px;border:1px solid #999;background:#fff;cursor:pointer}
+.map-btns button{padding:9px 13px;border-radius:20px;border:1px solid #999;background:#fff;cursor:pointer;font-size:13px}
 .map-btns button.on{background:#111;color:#fff}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:14px 0 20px;border-top:2px solid #111;z-index:1000}.bottom div{text-align:center;font-size:13px}.bottom .on{font-weight:900}
 .pic{width:70px;height:70px;border:2px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;float:right;margin-top:-40px;cursor:pointer;background:#f5f5f5}
@@ -70,9 +70,9 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 <h1>Anndrive</h1>
 <p style="margin-top:8px;font-size:13px;color:#666">Paynesville • <span id="topEmail">You are in</span> • <span id="mapStatus">Getting GPS...</span></p>
 <div class="map-btns">
-<button class="on" id="btnStreet" onclick="changeMap('street')">🗺️ Street - Light</button>
+<button class="on" id="btnVoyager" onclick="changeMap('voyager')">🗺️ Real Map - Better</button>
+<button id="btnOSM" onclick="changeMap('osm')">OpenStreet</button>
 <button id="btnSat" onclick="changeMap('sat')">🛰️ Satellite</button>
-<button id="btnDark" onclick="changeMap('dark')">🌙 Dark</button>
 </div>
 <div class="map-btns">
 <button onclick="filterMap('all')">All</button>
@@ -82,7 +82,7 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 <button onclick="filterMap('bus')">Bus</button>
 </div>
 <div id="map"></div>
-<p style="margin-top:8px;font-size:12px">🔵 You • 🟢 Keke • 🟡 Taxi • 🔴 Bike • 🟤 Bus • 📍 Shop<br><small>New Map: Carto - Free, No Key Needed</small></p>
+<p style="margin-top:8px;font-size:12px">🔵 You • 🟢 Keke • 🟡 Taxi • 🔴 Bike • 🟤 Bus • 📍 Shop<br><small>Real Map = Voyager - OpenStreet data, but cleaner + better street names</small></p>
 </div>
 
 <div id="profilePage" class="page">
@@ -174,9 +174,9 @@ var map, markers=[], youMarker, currentLayer;
 var youLat=6.2833, youLng=-10.6667;
 function initMaps(){
   if(map) return;
-  map = L.map('map').setView([youLat,youLng],14);
-  // NEW MAP - CARTO LIGHT, NOT OLD OPENSTREETMAP LOOK, STILL FREE
-  currentLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO - FREE'}).addTo(map);
+  map = L.map('map').setView([youLat,youLng],15);
+  // REAL MAP - VOYAGER - Like OpenStreet but BETTER - cleaner, street names, colors
+  currentLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO - Voyager'}).addTo(map);
   youMarker = L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('🔵 YOU');
   addDriver(6.288,-10.655,'Musa - Keke','#2ECC71','keke');
   addDriver(6.278,-10.665,'James - Taxi','#FFD700','taxi');
@@ -187,28 +187,28 @@ function initMaps(){
     navigator.geolocation.watchPosition(function(pos){
       youLat=pos.coords.latitude; youLng=pos.coords.longitude;
       youMarker.setLatLng([youLat,youLng]);
-      map.setView([youLat,youLng],14);
+      map.setView([youLat,youLng],15);
       document.getElementById('mapStatus').innerText='LIVE GPS: '+youLat.toFixed(4)+', '+youLng.toFixed(4);
     },function(){ document.getElementById('mapStatus').innerText='Using Paynesville Demo'; },{enableHighAccuracy:true});
   }
   check7pm(); setInterval(check7pm, 60000);
 }
 function changeMap(type){
-  document.getElementById('btnStreet').classList.remove('on');
+  document.getElementById('btnVoyager').classList.remove('on');
+  document.getElementById('btnOSM').classList.remove('on');
   document.getElementById('btnSat').classList.remove('on');
-  document.getElementById('btnDark').classList.remove('on');
   map.removeLayer(currentLayer);
-  if(type==='street'){
-    document.getElementById('btnStreet').classList.add('on');
-    currentLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© CARTO'}).addTo(map);
+  if(type==='voyager'){
+    document.getElementById('btnVoyager').classList.add('on');
+    currentLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO Voyager'}).addTo(map);
+  }
+  if(type==='osm'){
+    document.getElementById('btnOSM').classList.add('on');
+    currentLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
   }
   if(type==='sat'){
     document.getElementById('btnSat').classList.add('on');
     currentLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri Satellite'}).addTo(map);
-  }
-  if(type==='dark'){
-    document.getElementById('btnDark').classList.add('on');
-    currentLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{attribution:'© CARTO Dark'}).addTo(map);
   }
 }
 function check7pm(){
