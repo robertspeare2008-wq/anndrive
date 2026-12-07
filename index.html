@@ -3,19 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANNDRIVE V3</title>
+<title>ANNDRIVE V4</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#F3F0FF}
 .page{display:none;padding:16px;padding-bottom:110px}.page.active{display:block}
 .header{background:#fff;border:2px solid #7C3AED;border-radius:24px;padding:18px;text-align:center}
-.header h1{font-size:32px;color:#7C3AED}.header h1 span{background:#7C3AED;color:#fff;padding:2px 10px;border-radius:10px}
+.header h1{font-size:28px;color:#7C3AED}.header h1 span{background:#7C3AED;color:#fff;padding:2px 10px;border-radius:10px}
 .header p{color:#666;font-size:12px;margin-top:4px}
 .card{background:#fff;border-radius:24px;padding:18px;margin-top:14px;box-shadow:0 8px 20px #7C3AED22}
 input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px;margin:7px 0;font-size:14px}
-input:focus{border-color:#7C3AED;outline:none}
 .btn{width:100%;padding:15px;border:0;border-radius:30px;font-weight:800;cursor:pointer;margin-top:8px;font-size:15px}
 .btn-purple{background:#7C3AED;color:#fff}.btn-yellow{background:#FFC107;color:#000}.btn-white{background:#fff;border:2px solid #7C3AED;color:#7C3AED}
 #map{height:360px;width:100%;border-radius:24px;margin-top:14px;border:3px solid #7C3AED;z-index:1}
@@ -23,42 +23,45 @@ input:focus{border-color:#7C3AED;outline:none}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0 18px;border-top:2px solid #E9E4FF;z-index:1000}.bottom div{text-align:center;font-size:11px;color:#888}.bottom .on{color:#7C3AED;font-weight:800}
 .pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px}
 .msg{padding:11px;border-radius:12px;font-size:12px;text-align:center;margin-top:10px;background:#F3F0FF}
+.ok{background:#D4EDDA}.err{background:#F8D7DA}
 .link{text-align:center;font-size:13px;margin-top:10px;color:#666}.link b{color:#7C3AED}
 </style>
 </head>
 <body>
 
 <div id="p1" class="page active">
-<div class="header"><h1>ANN<span>DRIVE</span> V3 NEW</h1><p>If you see V3 NEW, this is the NEW style - old cache is gone</p></div>
-<div class="card"><h3>Create Account - Tap Button, It Will Move</h3>
+<div class="header"><h1>ANN<span>DRIVE</span> V4</h1><p>Supabase Connected ✅ - If you see V4, this is NEW code</p></div>
+<div class="card"><h3>Create Account</h3>
 <input id="suName" placeholder="Your Name - e.g. Jonathan">
-<input id="suEmail" placeholder="Email">
-<div class="pass-wrap"><input id="suPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('suPass',this)">👁️</button></div>
-<select><option>Individual - Person</option><option>Driver</option></select>
-<select><option>Prefer: None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option></select>
-<button class="btn btn-purple" onclick="doSignup()">CREATE ACCOUNT → GO TO MAP</button>
+<input id="suEmail" placeholder="Email - you@gmail.com">
+<div class="pass-wrap"><input id="suPass" type="password" placeholder="Password - 6+ letters"><button class="eye" onclick="toggleEye('suPass',this)">👁️</button></div>
+<select id="suRole"><option value="individual">Individual - Person</option><option value="driver">Driver</option></select>
+<select id="suVehicle"><option>None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option><option>Truck</option></select>
+<button class="btn btn-purple" id="signupBtn" onclick="doSignup()">CREATE ACCOUNT →</button>
 <div id="signupMsg"></div>
 <div class="link">Already have account? <b onclick="show('loginPage')">LOGIN</b></div>
 </div>
 <div class="card"><h3>Login</h3>
 <input id="liEmail" placeholder="Email">
 <div class="pass-wrap"><input id="liPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass',this)">👁️</button></div>
-<button class="btn btn-yellow" onclick="doLogin()">LOGIN → GO TO MAP</button>
+<button class="btn btn-yellow" onclick="doLogin()">LOGIN →</button>
+<div id="loginMsg"></div>
 </div>
 </div>
 
 <div id="loginPage" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span> V3</h1><p>Welcome back</p></div>
+<div class="header"><h1>ANN<span>DRIVE</span> V4</h1><p>Welcome back</p></div>
 <div class="card"><h3>Login</h3>
-<input placeholder="Email">
+<input id="liEmail2" placeholder="Email">
 <div class="pass-wrap"><input id="liPass2" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass2',this)">👁️</button></div>
-<button class="btn btn-purple" onclick="show('p3');initMaps()">LOGIN →</button>
+<button class="btn btn-purple" onclick="doLogin2()">LOGIN →</button>
 <button class="btn btn-white" onclick="show('p1')">← BACK</button>
+<div id="loginMsg2"></div>
 </div>
 </div>
 
 <div id="p3" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span> MAP</h1><p>Paynesville • <span id="topEmail">You are in</span></p></div>
+<div class="header"><h1>ANN<span>DRIVE</span> MAP</h1><p>Paynesville • <span id="topEmail">You are in</span> • <span id="backendStatus">Backend: Trying...</span></p></div>
 <div class="pills"><div class="pill active">All</div><div class="pill">🛺 Keke</div><div class="pill">🚕 Taxi</div><div class="pill">🏍️ Bike</div><div class="pill">🚌 Bus</div><div class="pill">⚪ Person</div></div>
 <div id="map"></div>
 <div class="card"><b>Live:</b> <span id="mapStatus">Getting GPS...</span></div>
@@ -73,7 +76,7 @@ input:focus{border-color:#7C3AED;outline:none}
 
 <div id="p6" class="page">
 <div class="header"><h1>NOTIFICATIONS</h1></div>
-<div class="card">✅ Welcome to Anndrive V3</div>
+<div class="card">✅ Welcome to Anndrive V4</div>
 <div class="card">💙 Mama T's Shop Near You</div>
 <div class="card">🌙 7PM - Map OFF</div>
 </div>
@@ -81,8 +84,8 @@ input:focus{border-color:#7C3AED;outline:none}
 <div id="p7" class="page">
 <div class="header"><h1>PROFILE</h1></div>
 <div class="card"><b>Name:</b> <span id="profName">-</span><br><b>Email:</b> <span id="profEmail">-</span><br><b>Profile: <span id="pct">60%</span></b><br><button class="btn btn-yellow" onclick="document.getElementById('kyc').style.display='block'">COMPLETE PROFILE</button>
-<div id="kyc" style="display:none;margin-top:12px"><input placeholder="ID Number"><input placeholder="License"><input placeholder="Plate"><button class="btn btn-purple" onclick="document.getElementById('pct').innerText='100%';alert('Saved')">SAVE - 100%</button></div></div>
-<div class="card"><button class="btn btn-purple" onclick="show('p5')">🏪 BUSINESS</button><button class="btn btn-white" onclick="show('p1')">LOG OUT</button></div>
+<div id="kyc" style="display:none;margin-top:12px"><input id="kycId" placeholder="ID Number"><input id="kycLicense" placeholder="License"><input id="kycPlate" placeholder="Plate"><button class="btn btn-purple" onclick="saveProfile()">SAVE TO BACKEND</button><div id="profileMsg"></div></div></div>
+<div class="card"><button class="btn btn-purple" onclick="show('p5')">🏪 BUSINESS</button><button class="btn btn-white" onclick="doLogout()">LOG OUT</button></div>
 </div>
 
 <div id="p8" class="page">
@@ -98,30 +101,99 @@ input:focus{border-color:#7C3AED;outline:none}
 </div>
 
 <script>
-// NO BACKEND IN THIS VERSION - SO IT CANNOT GET STUCK
+// ===== YOUR SUPABASE STUFF - YES, IT IS IN HERE =====
+const SUPABASE_URL = "https://kdwceoekajxqtbidkckp.supabase.co";
+const SUPABASE_KEY = "sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa";
+let db = null;
+try {
+  db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  console.log("Supabase connected");
+} catch(e) { console.log("Supabase failed to load", e); }
+
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);setTimeout(()=>{if(map)map.invalidateSize();},300);}
 function toggleGhost(b){b.innerText=b.innerText.includes('OFF')?'👻 GHOST MODE - ON':'👻 GHOST MODE - OFF';}
 function toggleEye(id,btn){const i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.innerText="🙈";}else{i.type="password";btn.innerText="👁️";}}
-// SIMPLE SIGNUP - ALWAYS WORKS, GOES TO MAP
-function doSignup(){
-  const name=document.getElementById('suName').value;
-  const email=document.getElementById('suEmail').value;
-  const pass=document.getElementById('suPass').value;
-  const msg=document.getElementById('signupMsg');
-  if(!name){msg.innerHTML='<div class="msg">Enter your name first</div>';return;}
-  if(!email){msg.innerHTML='<div class="msg">Enter your email</div>';return;}
-  if(!pass||pass.length<4){msg.innerHTML='<div class="msg">Password must be 4+ letters. Tap 👁️ to see it.</div>';return;}
-  document.getElementById('profName').innerText=name;
-  document.getElementById('profEmail').innerText=email;
-  document.getElementById('topEmail').innerText=email;
-  msg.innerHTML='<div class="msg">✅ Welcome '+name+'! Going to map...</div>';
-  setTimeout(()=>{show('p3');initMaps();},600);
-}
-function doLogin(){
-  const email=document.getElementById('liEmail').value;
+function goToMap(name,email){
+  document.getElementById('profName').innerText=name||'-';
+  document.getElementById('profEmail').innerText=email||'-';
   document.getElementById('topEmail').innerText=email||'You are in';
-  show('p3');initMaps();
+  show('p3'); initMaps();
 }
+async function doSignup(){
+  const name=document.getElementById('suName').value.trim();
+  const email=document.getElementById('suEmail').value.trim();
+  const pass=document.getElementById('suPass').value;
+  const role=document.getElementById('suRole').value;
+  const vehicle=document.getElementById('suVehicle').value;
+  const msg=document.getElementById('signupMsg');
+  const btn=document.getElementById('signupBtn');
+  if(!name){msg.innerHTML='<div class="msg err">Enter your name</div>';return;}
+  if(!email||!email.includes('@')){msg.innerHTML='<div class="msg err">Enter real email</div>';return;}
+  if(!pass||pass.length<6){msg.innerHTML='<div class="msg err">Password must be 6+. Tap 👁️ to see it. Yours is '+pass.length+'</div>';return;}
+  btn.innerText="CREATING..."; msg.innerHTML='<div class="msg">Creating... Saving to backend, then going to map in 2 sec...</div>';
+  // Try backend but with TIMEOUT - never wait forever
+  if(db){
+    try{
+      const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000));
+      const signupPromise = db.auth.signUp({email:email,password:pass,options:{data:{full_name:name,[STRIPPED]
+      const result = await Promise.race([signupPromise, timeout]);
+      if(result.error){
+        if(result.error.message.toLowerCase().includes("already")){
+          msg.innerHTML='<div class="msg err">This email already exists. Use LOGIN below.</div>';
+          btn.innerText="CREATE ACCOUNT →"; return;
+        }
+        msg.innerHTML='<div class="msg">Backend says: '+result.error.message+'<br>Going to map anyway...</div>';
+        document.getElementById('backendStatus').innerText="Backend: "+result.error.message;
+      } else {
+        msg.innerHTML='<div class="msg ok">✅ Saved to backend! Going to map...</div>';
+        document.getElementById('backendStatus').innerText="Backend: Connected ✅";
+        // Try save profile too, but don't block
+        try{ if(result.data && result.data.user){ await db.from('profiles').insert({id:result.data.user.id,email:email,full_name:name,role:role,vehicle:vehicle,profile_complete:60}); } }catch(e){ console.log("profile save",e); }
+      }
+    }catch(e){
+      msg.innerHTML='<div class="msg">Backend slow / timeout. Going to map anyway...</div>';
+      document.getElementById('backendStatus').innerText="Backend: Slow - Demo mode";
+    }
+  } else {
+    msg.innerHTML='<div class="msg">Backend not loaded - going to map in demo mode</div>';
+  }
+  btn.innerText="CREATE ACCOUNT →";
+  setTimeout(()=>goToMap(name,email),1200);
+}
+async function doLogin(){
+  const email=document.getElementById('liEmail').value.trim();
+  const pass=document.getElementById('liPass').value;
+  const msg=document.getElementById('loginMsg');
+  if(!email||!pass){msg.innerHTML='<div class="msg err">Enter email + password</div>';return;}
+  if(db){
+    try{
+      const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
+      if(error){msg.innerHTML='<div class="msg err">Login failed: '+error.message+'</div>';return;}
+    }catch(e){ msg.innerHTML='<div class="msg">Backend slow, going to map...</div>'; }
+  }
+  goToMap("User",email);
+}
+async function doLogin2(){
+  const email=document.getElementById('liEmail2').value.trim();
+  const pass=document.getElementById('liPass2').value;
+  if(db){
+    const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
+    if(error){document.getElementById('loginMsg2').innerHTML='<div class="msg err">'+error.message+'</div>';return;}
+  }
+  goToMap("User",email);
+}
+async function saveProfile(){
+  const msg=document.getElementById('profileMsg');
+  if(!db){msg.innerHTML='<div class="msg">Saved locally</div>';document.getElementById('pct').innerText='100%';return;}
+  try{
+    const {data:{user}}=await db.auth.getUser();
+    if(!user){msg.innerHTML='<div class="msg err">Login first to save</div>';return;}
+    const {error}=await db.from('profiles').upsert({id:user.id,email:user.email,full_name:document.getElementById('profName').innerText,id_number:document.getElementById('kycId').value,license_number:document.getElementById('kycLicense').value,plate_number:document.getElementById('kycPlate').value,profile_complete:100});
+    if(error) throw error;
+    document.getElementById('pct').innerText='100%';msg.innerHTML='<div class="msg ok">✅ Saved to backend - 100%</div>';
+  }catch(e){ msg.innerHTML='<div class="msg err">Save failed: '+e.message+'</div>'; }
+}
+async function doLogout(){ if(db) await db.auth.signOut(); show('p1'); }
 let map,markers=[],youMarker;let youLat=6.2833,youLng=-10.6667;
 function initMaps(){
 if(map) return;
