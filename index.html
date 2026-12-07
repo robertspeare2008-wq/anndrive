@@ -1,1 +1,158 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANNDRIVE</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f2f2f2}
+.page{display:none;padding:14px;padding-bottom:90px}.page.active{display:block}
+.top{background:#000;color:#fff;padding:14px;border-radius:0 0 16px 16px;text-align:center}
+.logo{font-size:26px;font-weight:900}.logo span{color:#FFD700}
+.sub{font-size:11px;color:#bbb}
+.card{background:#fff;border-radius:16px;padding:16px;margin-top:12px}
+input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:8px 0;font-size:14px}
+.btn{width:100%;padding:13px;border:0;border-radius:25px;font-weight:800;cursor:pointer;margin-top:8px;font-size:15px}
+.btn-yellow{background:#FFD700}.btn-black{background:#000;color:#FFD700}.btn-outline{background:#fff;border:2px solid #FFD700}
+#map{height:340px;width:100%;border-radius:16px;margin-top:12px;border:2px solid #000;z-index:1}
+#map2{height:220px;width:100%;border-radius:16px;margin-top:12px;border:2px solid #FFD700;z-index:1}
+.cats{display:flex;gap:6px;overflow:auto;margin-top:10px}.cat{white-space:nowrap;padding:8px 12px;background:#fff;border-radius:20px;font-size:12px;border:1px solid #ddd;cursor:pointer}.cat.active{background:#000;color:#FFD700}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;padding:12px 0 16px;color:#888;font-size:11px;text-align:center;z-index:1000}.bottom .on{color:#FFD700}
+.code-box{display:flex;gap:8px;justify-content:center}.code-box input{width:45px;text-align:center;font-size:20px}
+.yellow-box{background:#FFF8C5;border:2px solid #FFD700;padding:12px;border-radius:12px;margin-top:10px}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 SIGNUP -->
+<div id="p1" class="page active">
+<div class="top"><div class="logo">ANN<span>DRIVE</span></div><div class="sub">Liberia - Free For Drivers - Driver Keeps 100%</div></div>
+<div class="card"><h3>Sign Up</h3>
+<input placeholder="Your Name - e.g. Sarah">
+<input placeholder="Email - you@gmail.com">
+<input type="password" placeholder="Password">
+<select><option>Individual - Person</option><option>Driver</option></select>
+<select><option>Prefer: Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option><option>Truck</option><option>None</option></select>
+<button class="btn btn-yellow" onclick="show('p2')">CREATE ACCOUNT - FREE →</button>
+</div></div>
+
+<!-- PAGE 2 CONFIRM EMAIL -->
+<div id="p2" class="page">
+<div class="top"><div class="logo">ANN<span>DRIVE</span></div><div class="sub">CONFIRM YOUR EMAIL FIRST</div></div>
+<div class="card"><h3>We sent code to your email</h3><p>you@gmail.com</p>
+<div class="code-box"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
+<button class="btn btn-yellow" onclick="verify()">CONFIRM EMAIL</button>
+<button class="btn btn-outline" onclick="alert('Code Resent')">RESEND CODE</button>
+<p style="font-size:11px;text-align:center;margin-top:8px">After confirm, you are VERIFIED immediately.</p>
+</div></div>
+
+<!-- PAGE 3 HOMEPAGE + LIVE MAP -->
+<div id="p3" class="page">
+<div class="top"><div class="logo">ANN<span>DRIVE</span></div><div class="sub">Paynesville • <span style="color:#2D9CFF">● YOU BLUE</span> • Map OFF 7PM-6AM</div></div>
+<div class="cats"><div class="cat active" onclick="setCat(this,'All')">All</div><div class="cat" onclick="setCat(this,'Keke')">🛺 Keke Green</div><div class="cat" onclick="setCat(this,'Taxi')">🚕 Taxi Yellow</div><div class="cat" onclick="setCat(this,'Bike')">🏍️ Bike Red</div><div class="cat" onclick="setCat(this,'Bus')">🚌 Bus Brown</div><div class="cat" onclick="setCat(this,'Person')">⚪ Person White</div><div class="cat" onclick="setCat(this,'Business')">📍 Business</div></div>
+<div id="map"></div>
+<div class="card" style="font-size:12px">🔵 You Blue &nbsp; 🟢 Keke Green &nbsp; 🟡 Taxi Yellow &nbsp; 🔴 Bike Red &nbsp; 🟤 Bus Brown &nbsp; ⚪ Person White &nbsp; ⚫ Other Grey<br><br><b>Live Status:</b> <span id="mapStatus">Getting GPS...</span></div>
+<button class="btn btn-yellow" style="font-size:18px;padding:16px" onclick="show('p4')">👋 WAVE - $0.10</button>
+<button class="btn btn-black" onclick="toggleGhost(this)">👻 GHOST MODE - OFF</button>
+</div>
+
+<!-- PAGE 4 WAVE + SMALL MAP -->
+<div id="p4" class="page">
+<div class="top"><div class="logo">ANN<span>DRIVE</span> - WAVE</div><div class="sub">Only 1 driver accepts. Others cancel.</div></div>
+<div class="card"><h3>What do you want? 🔻</h3>
+<select><option>Keke > Normal Keke</option><option>Keke > Keke for Market</option><option>Car / Taxi > Normal Taxi</option><option>Car / Taxi > Private Car</option><option>Bus > Small Bus</option><option>Bike > Normal Bike</option><option>Truck > Small Truck for Goods</option><option>Person > Friend / Family</option></select>
+<button class="btn btn-yellow" onclick="payWave()">PAY $0.10 TO WAVE</button>
+<div id="map2"></div>
+<div id="waveResult" style="display:none" class="yellow-box"><b>✅ Musa Accepted! He is coming - 2 mins</b><br>YELLOW LINE: Musa ------> You<br><br><button class="btn btn-black" onclick="alert('Watching Musa Live')">WATCH HIM LIVE</button><button class="btn btn-outline" onclick="alert('Chat with Musa')">CHAT WITH MUSA</button></div>
+<p style="font-size:11px;margin-top:8px">Wave sends to 3 drivers coming towards you. First to ACCEPT wins. If nobody accepts, $0.10 comes back.</p>
+</div>
+<button class="btn btn-black" onclick="show('p3')">← BACK TO MAP</button>
+</div>
+
+<!-- PAGE 5 BUSINESS -->
+<div id="p5" class="page">
+<div class="top"><div class="logo">ANN<span>DRIVE</span> FOR BUSINESS</div><div class="sub">$20 Per Month - Be Seen On Map</div></div>
+<div class="card"><input placeholder="Business Name - Mama T's Shop"><select><option>Shop</option><option>Restaurant</option><option>School</option><option>Market</option><option>Clinic</option><option>Church</option></select><input placeholder="Offer - Optional: Cold Water $0.50"><button class="btn btn-black" onclick="alert('Pin your shop on map')">📍 TAP TO PIN YOUR BUSINESS</button><button class="btn btn-yellow" onclick="alert('Pay $20 with Orange Money')">ENABLE BUSINESS - PAY $20</button><button class="btn btn-outline" onclick="alert('Business OFF - Pin removed')">TURN OFF BUSINESS</button></div>
+<button class="btn btn-black" onclick="show('p7')">← BACK TO PROFILE</button>
+</div>
+
+<!-- PAGE 6 NOTIFICATIONS -->
+<div id="p6" class="page">
+<div class="top"><div class="logo">NOTIFICATIONS</div><div class="sub">Newest on top</div></div>
+<div class="card">✅ <b>Musa Accepted Your Wave</b><br><small>2 mins ago - Yellow line ON</small></div>
+<div class="card">👋 <b>3 Drivers Were Sent Your Wave</b><br><small>Waiting for 1 to accept...</small></div>
+<div class="card">❌ <b>Wave Cancelled - Nobody Accepted</b><br><small>Your $0.10 is back</small></div>
+<div class="card">✅ <b>Email Confirmed - You Are Verified</b><br><small>Welcome to Anndrive</small></div>
+<div class="card">💙 <b>Mama T's Shop Near You</b><br><small>Open • 5 mins away</small></div>
+<div class="card">🌙 <b>7PM - Map Is Now OFF</b><br><small>See you tomorrow 6AM</small></div>
+</div>
+
+<!-- PAGE 7 PROFILE + KYC HERE -->
+<div id="p7" class="page">
+<div class="top"><div class="logo">MY PROFILE</div><div class="sub">Verified ✅ • Blue Dot</div></div>
+<div class="card"><b>Name:</b> Sarah<br><b>Email:</b> you@gmail.com<br><b>Dot:</b> 🔵 Blue - You<br><b>Profile Complete: <span id="pct">60%</span></b><br><button class="btn btn-yellow" onclick="document.getElementById('kyc').style.display='block'">COMPLETE PROFILE</button>
+<div id="kyc" style="display:none;margin-top:12px;border-top:1px solid #ddd;padding-top:12px"><b>KYC - Complete Your Profile Here</b><p style="font-size:12px">Driver: ID + License + Plate<br>Individual: ID Only</p><button class="btn btn-outline" onclick="alert('Take Photo ID')">📸 UPLOAD ID</button><button class="btn btn-outline" onclick="alert('Take Photo License')">📸 UPLOAD DRIVER LICENSE</button><button class="btn btn-outline" onclick="alert('Take Photo Plate')">📸 UPLOAD VEHICLE PLATE</button><button class="btn btn-yellow" onclick="document.getElementById('pct').innerText='100%';alert('Profile 100% Complete')">SAVE PROFILE - 100%</button></div></div>
+<div class="card"><button class="btn btn-black" onclick="show('p5')">🏪 BUSINESS PAY - $20</button><button class="btn btn-outline" onclick="toggleGhost(this)">👻 GHOST MODE</button><button class="btn btn-outline" onclick="alert('Logged Out')">LOG OUT</button></div>
+</div>
+
+<!-- PAGE 8 PRIVACY -->
+<div id="p8" class="page">
+<div class="top"><div class="logo">PRIVACY</div><div class="sub">Your Safety Is More Important Than Money</div></div>
+<div class="card"><h2>🌙 Map OFF 7PM - 6AM</h2><p>All dots hidden at night.</p><br><p><b>1.</b> Home Zone Hidden - Only area, not house<br><b>2.</b> No Tracking At Night - 7PM-6AM OFF<br><b>3.</b> Ghost Mode - Become invisible<br><b>4.</b> ID Is Private - Only Anndrive sees it<br><b>5.</b> Only 1 Driver Sees You - Only accepted driver sees yellow line<br><b>6.</b> Business Cannot See You</p></div>
+</div>
+
+<div class="bottom">
+<div class="on" onclick="show('p3')">🏠<br>Home</div>
+<div onclick="show('p6')">🔔<br>Alerts</div>
+<div onclick="show('p4')">👋<br>Wave</div>
+<div onclick="show('p8')">🌙<br>Privacy</div>
+<div onclick="show('p7')">👤<br>Profile</div>
+</div>
+
+<script>
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);setTimeout(()=>{if(map)map.invalidateSize();if(map2)map2.invalidateSize();},300);}
+function verify(){alert('✅ Email Confirmed - You Are Verified!');show('p3');initMaps();}
+function toggleGhost(b){b.innerText=b.innerText.includes('OFF')?'👻 GHOST MODE - ON - Invisible':'👻 GHOST MODE - OFF';}
+function setCat(el,t){document.querySelectorAll('.cat').forEach(c=>c.classList.remove('active'));el.classList.add('active');alert('Filter: '+t+' - Map now shows only '+t);}
+function payWave(){document.getElementById('waveResult').style.display='block';alert('Wave sent to 3 drivers! Musa Accepted!');}
+
+let map,map2,youMarker,youMarker2,markers=[];
+let youLat=6.2833,youLng=-10.6667;
+
+function initMaps(){
+if(map) return;
+map=L.map('map').setView([youLat,youLng],14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+youMarker=L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('🔵 YOU - Blue Dot');
+addDriver(map,6.288,-10.655,'Musa - Keke - GREEN','#2ECC71');
+addDriver(map,6.278,-10.665,'James - Taxi - YELLOW','#FFD700');
+addDriver(map,6.29,-10.66,'Kollie - Bike - RED','#FF3B30');
+addDriver(map,6.273,-10.65,'City Bus - BROWN','#8B4513');
+addDriver(map,6.285,-10.67,'Sarah - Person - WHITE','#ffffff');
+addDriver(map,6.295,-10.645,'Unknown - Grey','#888888');
+L.marker([6.283,-10.66]).addTo(map).bindPopup('📍 Mama T Shop - Open - Blue Pin');
+
+map2=L.map('map2').setView([youLat,youLng],15);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map2);
+youMarker2=L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:12}).addTo(map2).bindPopup('🔵 YOU');
+L.circleMarker([6.288,-10.655],{color:'#2ECC71',fillColor:'#2ECC71',fillOpacity:1,radius:10}).addTo(map2).bindPopup('Musa Coming - Yellow Line');
+L.polyline([[youLat,youLng],[6.288,-10.655]],{color:'#FFD700',weight:4}).addTo(map2);
+
+if(navigator.geolocation){
+navigator.geolocation.watchPosition(pos=>{
+youLat=pos.coords.latitude;youLng=pos.coords.longitude;
+youMarker.setLatLng([youLat,youLng]);youMarker2.setLatLng([youLat,youLng]);
+map.setView([youLat,youLng],14);
+document.getElementById('mapStatus').innerText='LIVE - GPS: '+youLat.toFixed(4)+', '+youLng.toFixed(4);
+},()=>{document.getElementById('mapStatus').innerText='Using Paynesville Demo - Allow GPS for real live';},{enableHighAccuracy:true});
+}
+setInterval(()=>{markers.forEach(m=>{let ll=m.getLatLng();m.setLatLng([ll.lat+(Math.random()-0.5)*0.002,ll.lng+(Math.random()-0.5)*0.002]);});},3000);
+}
+function addDriver(mp,lat,lng,name,color){let m=L.circleMarker([lat,lng],{color:color,fillColor:color,fillOpacity:1,radius:10}).addTo(mp).bindPopup(name);markers.push(m);}
+</script>
+</body>
+</html>
