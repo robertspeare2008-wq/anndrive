@@ -1,1 +1,16 @@
 
+{
+  "name": "ANNDRIVE",
+  "short_name": "ANNDRIVE",
+  "description": "ANNDRIVE - Liberia - See who is coming towards you",
+  "start_url": "/anndrive-v6.html",
+  "display": "standalone",
+  "background_color": "#7C3AED",
+  "theme_color": "#7C3AED",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
