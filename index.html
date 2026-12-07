@@ -3,7 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANNDRIVE V5 - Works in Opera Mini Too</title>
+<title>ANNDRIVE V6</title>
+<!-- ===== MANIFEST + INSTALL - ADDED FOR YOU ===== -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#7C3AED">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ANNDRIVE">
+<link rel="apple-touch-icon" href="/icon-192.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -24,12 +32,14 @@ input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px
 .pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:10px;top:50%;margin-top:-14px;background:none;border:0;font-size:20px}
 .msg{padding:11px;border-radius:12px;font-size:12px;text-align:center;margin-top:10px;background:#F3F0FF}
 .link{text-align:center;font-size:13px;margin-top:10px;color:#666}.link b{color:#7C3AED}
+.install-bar{display:none;background:#7C3AED;color:#fff;padding:12px;border-radius:16px;margin-top:12px;text-align:center;font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
 
 <div id="p1" class="page active">
-<div class="header"><h1>ANN<span>DRIVE</span> V5</h1><p>Works in Chrome + Opera Mini • Supabase Inside But Not Blocking</p></div>
+<div class="header"><h1>ANN<span>DRIVE</span> V6</h1><p>Installable App • Supabase Inside • Tap INSTALL below</p></div>
+<div id="installBar" class="install-bar">📱 <span id="installText">ADD ANNDRIVE TO HOME SCREEN</span><br><button class="btn btn-yellow" id="installBtn" style="margin-top:8px" onclick="installApp()">INSTALL APP →</button></div>
 <div class="card"><h3>Create Account</h3>
 <input id="suName" placeholder="Your Name">
 <input id="suEmail" placeholder="Email">
@@ -48,7 +58,7 @@ input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px
 </div>
 
 <div id="loginPage" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span> V5</h1><p>Welcome back</p></div>
+<div class="header"><h1>ANN<span>DRIVE</span> V6</h1><p>Welcome back</p></div>
 <div class="card"><h3>Login</h3>
 <input placeholder="Email">
 <div class="pass-wrap"><input id="liPass2" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass2',this)">👁️</button></div>
@@ -61,7 +71,7 @@ input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px
 <div class="header"><h1>ANN<span>DRIVE</span> MAP</h1><p>Paynesville • <span id="topEmail">You are in</span></p></div>
 <div class="pills"><div class="pill active">All</div><div class="pill">🛺 Keke</div><div class="pill">🚕 Taxi</div><div class="pill">🏍️ Bike</div><div class="pill">🚌 Bus</div><div class="pill">⚪ Person</div></div>
 <div id="map"></div>
-<div class="card"><b>Live:</b> <span id="mapStatus">Getting GPS... Opera Mini may not show live GPS, use Chrome for live GPS</span></div>
+<div class="card"><b>Live:</b> <span id="mapStatus">Getting GPS...</span></div>
 <button class="btn btn-white" onclick="toggleGhost(this)">👻 GHOST MODE - OFF</button>
 </div>
 
@@ -73,7 +83,7 @@ input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px
 
 <div id="p6" class="page">
 <div class="header"><h1>NOTIFICATIONS</h1></div>
-<div class="card">✅ Welcome to Anndrive V5</div>
+<div class="card">✅ Welcome to Anndrive V6</div>
 <div class="card">💙 Mama T's Shop Near You</div>
 </div>
 
@@ -97,11 +107,34 @@ input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px
 </div>
 
 <script>
-// YOUR SUPABASE STUFF - YES IT IS HERE, BUT IT DOES NOT BLOCK THE BUTTON
+// ===== YOUR SUPABASE - INSIDE BUT NOT BLOCKING =====
 var SUPABASE_URL = "https://kdwceoekajxqtbidkckp.supabase.co";
 var SUPABASE_KEY = "sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa";
 var db = null;
 try { db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) {}
+
+// ===== MANIFEST + INSTALL - ADDED FOR YOU =====
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e){
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBar').style.display = 'block';
+});
+function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(function(choice){
+      if(choice.outcome === 'accepted'){ document.getElementById('installText').innerText = '✅ Installed! Check Home Screen'; }
+      deferredPrompt = null;
+    });
+  } else {
+    alert('To install:\n\nChrome: Tap ⋮ (3 dots) → Add to Home screen → Install\n\nOr open this link in Chrome, not Opera Mini.');
+  }
+}
+// Register Service Worker
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js").catch(function(){});
+}
 
 function show(id){
   var pages = document.querySelectorAll('.page');
@@ -115,7 +148,6 @@ function toggleEye(id,btn){
   var inp = document.getElementById(id);
   if(inp.type==="password"){ inp.type="text"; btn.innerText="🙈"; } else { inp.type="password"; btn.innerText="👁️"; }
 }
-// SIMPLE - NO ASYNC, NO AWAIT - WORKS IN OPERA MINI
 function doSignup(){
   var name = document.getElementById('suName').value;
   var email = document.getElementById('suEmail').value;
@@ -128,7 +160,6 @@ function doSignup(){
   document.getElementById('profEmail').innerText = email;
   document.getElementById('topEmail').innerText = email;
   msg.innerHTML='<div class="msg">✅ Welcome '+name+'! Going to map...</div>';
-  // Try to save to backend IN BACKGROUND - if Opera Mini blocks it, we still go to map
   if(db){
     try{
       db.auth.signUp({email:email,password:pass,options:{data:{full_name:name}}}).then(function(res){
@@ -163,7 +194,7 @@ function initMaps(){
       youMarker.setLatLng([youLat,youLng]);
       map.setView([youLat,youLng],14);
       document.getElementById('mapStatus').innerText='LIVE - GPS: '+youLat.toFixed(4)+', '+youLng.toFixed(4);
-    },function(){ document.getElementById('mapStatus').innerText='Using Paynesville Demo - Opera Mini blocks GPS, use Chrome for live GPS'; },{enableHighAccuracy:true});
+    },function(){ document.getElementById('mapStatus').innerText='Using Paynesville Demo'; },{enableHighAccuracy:true});
   }
   setInterval(function(){
     for(var i=0;i<markers.length;i++){ var ll=markers[i].getLatLng(); markers[i].setLatLng([ll.lat+(Math.random()-0.5)*0.002, ll.lng+(Math.random()-0.5)*0.002]); }
