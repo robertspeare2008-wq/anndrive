@@ -16,6 +16,7 @@ h1{font-size:26px;border-bottom:2px solid #111;padding-bottom:6px}
 h2{font-size:22px;margin-top:18px;border-bottom:1px solid #111;padding-bottom:4px}
 label{font-size:14px;display:block;margin-top:14px;color:#333}
 input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;margin-top:6px;font-size:15px}
+input.bad{border:2px solid #FF3B30;background:#FFF0F0}
 .btn{width:100%;padding:15px;border:0;border-radius:30px;font-weight:800;font-size:16px;margin-top:14px;cursor:pointer}
 .btn-green{background:#0E7A3D;color:#fff}
 .btn-white{background:#fff;border:2px solid #111;color:#111}
@@ -26,11 +27,13 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 .map-btns{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
 .map-btns button{padding:9px 13px;border-radius:20px;border:1px solid #999;background:#fff;cursor:pointer;font-size:13px}
 .map-btns button.on{background:#111;color:#fff}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:14px 0 20px;border-top:2px solid #111;z-index:1000}.bottom div{text-align:center;font-size:13px}.bottom .on{font-weight:900}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:none;justify-content:space-around;padding:14px 0 20px;border-top:2px solid #111;z-index:1000}.bottom.show{display:flex}.bottom div{text-align:center;font-size:13px}.bottom .on{font-weight:900}
 .pic{width:70px;height:70px;border:2px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;float:right;margin-top:-40px;cursor:pointer;background:#f5f5f5}
 .row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px}
 .switch{width:60px;height:30px;background:#ccc;border-radius:30px;position:relative;cursor:pointer;flex-shrink:0}.switch.on{background:#0E7A3D}.knob{width:26px;height:26px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px}.switch.on .knob{left:32px}
 .msg{padding:11px;border-radius:10px;font-size:13px;text-align:center;margin-top:10px;background:#FFF8E1;border:1px dashed #FFD700}
+.msg.err{background:#FFE0E0;border:1px solid #FF3B30}
+.msg.ok{background:#D4EDDA;border:1px solid #2ECC71}
 .box{border:1px solid #ddd;border-radius:12px;padding:14px;margin-top:12px}
 </style>
 </head>
@@ -40,7 +43,7 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 <h1>Anndrive</h1>
 <h2>Signup Page</h2>
 <label>Name</label><input id="suName" placeholder="Name">
-<label>Email</label><input id="suEmail" placeholder="Email">
+<label>Email</label><input id="suEmail" placeholder="e.g. jonathan@gmail.com">
 <label>Password</label><div class="pass-wrap"><input id="suPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('suPass',this)">👁️</button></div>
 <label>Type</label><select id="suType"><option>Individual / Passenger</option><option>Driver</option></select>
 <label>Prefer Vehicle</label><select id="suVehicle"><option>Keke</option><option>Taxi</option><option>Bike</option><option>Bus</option><option>Others</option><option>None</option></select>
@@ -48,9 +51,9 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 <div class="center">Already Signup? <b onclick="show('loginPage')">Login</b></div>
 <div id="signupMsg"></div>
 <h2 style="margin-top:28px">Login</h2>
-<label>Email</label><input id="liEmail" placeholder="Email">
+<label>Email</label><input id="liEmail" placeholder="e.g. jonathan@gmail.com">
 <label>Password</label><div class="pass-wrap"><input id="liPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass',this)">👁️</button></div>
-<div class="right"><b onclick="alert('Enter your email to reset')">Forget Password?</b></div>
+<div class="right"><b onclick="alert('Use Signup - your account is saved on this phone')">Forget Password?</b></div>
 <button class="btn btn-green" onclick="doLogin()">Login -></button>
 <div id="loginMsg"></div>
 </div>
@@ -58,9 +61,9 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 <div id="loginPage" class="page">
 <h1>Anndrive</h1>
 <h2>Login</h2>
-<label>Email</label><input id="liEmail2" placeholder="Email">
+<label>Email</label><input id="liEmail2" placeholder="e.g. jonathan@gmail.com">
 <label>Password</label><div class="pass-wrap"><input id="liPass2" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass2',this)">👁️</button></div>
-<div class="right"><b onclick="alert('Enter your email to reset')">Forget Password?</b></div>
+<div class="right"><b onclick="alert('Use Signup - your account is saved on this phone')">Forget Password?</b></div>
 <button class="btn btn-green" onclick="doLogin2()">Login -></button>
 <button class="btn btn-white" onclick="show('signupPage')">Back to Signup</button>
 <div id="loginMsg2"></div>
@@ -82,7 +85,7 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 <button onclick="filterMap('bus')">Bus</button>
 </div>
 <div id="map"></div>
-<p style="margin-top:8px;font-size:12px">🔵 You • 🟢 Keke • 🟡 Taxi • 🔴 Bike • 🟤 Bus • 📍 Shop<br><small>Real Map = Voyager - OpenStreet data, but cleaner + better street names</small></p>
+<p style="margin-top:8px;font-size:12px">🔵 You • 🟢 Keke • 🟡 Taxi • 🔴 Bike • 🟤 Bus • 📍 Shop</p>
 </div>
 
 <div id="profilePage" class="page">
@@ -101,7 +104,7 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 <p style="margin-top:10px;line-height:1.7">This app will automatically turn off all user location at 7Pm. This is for security reason. You can still turn it on anytime.</p>
 <div class="row"><div><b>Auto OFF at 7PM - ON</b></div><div class="switch on" id="autoSwitch" onclick="toggleSwitch('autoSwitch','autoMsg')"><div class="knob"></div></div></div>
 <div id="autoMsg" style="font-size:12px;color:#0E7A3D;margin-top:6px">Auto OFF is ON - map will hide at 7PM</div>
-<button class="btn btn-white" onclick="show('signupPage')" style="margin-top:26px">Logout</button>
+<button class="btn btn-white" onclick="doLogout()" style="margin-top:26px">Logout</button>
 </div>
 
 <div id="notifPage" class="page">
@@ -114,19 +117,26 @@ input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;
 <div class="box">👻 <b>Ghost Mode</b><br><small>Turn on Ghost Mode from Profile when you feel unsafe</small></div>
 </div>
 
-<div class="bottom">
+<div id="bottomBar" class="bottom">
 <div class="on" onclick="show('mapPage')">Map</div>
 <div onclick="show('notifPage')">Notification</div>
 <div onclick="show('profilePage')">Profile</div>
 </div>
 
 <script>
+function isRealEmail(e){
+  return e && e.indexOf('@') > 0 && e.indexOf('.') > e.indexOf('@') + 1 && e.indexOf(' ') === -1;
+}
 function show(id){
   var pages = document.querySelectorAll('.page');
   for(var i=0;i<pages.length;i++){ pages[i].classList.remove('active'); }
   document.getElementById(id).classList.add('active');
   window.scrollTo(0,0);
   setTimeout(function(){ if(window.map) map.invalidateSize(); },300);
+}
+function showBottom(yes){
+  if(yes){ document.getElementById('bottomBar').classList.add('show'); }
+  else { document.getElementById('bottomBar').classList.remove('show'); }
 }
 function toggleEye(id,btn){
   var inp = document.getElementById(id);
@@ -142,40 +152,66 @@ function toggleSwitch(id, msgId){
   if(id==='autoSwitch'){ msg.innerText = !isOn ? 'Auto OFF is ON - map will hide at 7PM' : 'Auto OFF is OFF - map will stay ON'; }
 }
 function doSignup(){
-  var name = document.getElementById('suName').value;
-  var email = document.getElementById('suEmail').value;
+  var name = document.getElementById('suName').value.trim();
+  var email = document.getElementById('suEmail').value.trim().toLowerCase();
   var pass = document.getElementById('suPass').value;
+  var type = document.getElementById('suType').value;
+  var vehicle = document.getElementById('suVehicle').value;
   var msg = document.getElementById('signupMsg');
-  if(!name){ msg.innerHTML='<div class="msg">Enter Name first</div>'; return; }
-  if(!email){ msg.innerHTML='<div class="msg">Enter Email</div>'; return; }
-  if(!pass || pass.length < 4){ msg.innerHTML='<div class="msg">Password must be 4+ letters. Tap 👁️ to see it.</div>'; return; }
+  var emailInp = document.getElementById('suEmail');
+  emailInp.classList.remove('bad');
+  if(!name){ msg.innerHTML='<div class="msg err">Enter Name first</div>'; return; }
+  if(!isRealEmail(email)){ emailInp.classList.add('bad'); msg.innerHTML='<div class="msg err">Enter correct email - e.g. jonathan@gmail.com<br>“Gjsibm” is NOT an email, it needs @ and .</div>'; return; }
+  if(!pass || pass.length < 4){ msg.innerHTML='<div class="msg err">Password must be 4+ letters. Tap 👁️ to see it.</div>'; return; }
+  // Save on this phone - so Login can check it
+  try{ localStorage.setItem('anndrive_user', JSON.stringify({name:name,email:email,pass:pass,type:type,vehicle:vehicle})); }catch(e){}
   document.getElementById('profNameInput').value = name;
   document.getElementById('profEmailInput').value = email;
   document.getElementById('topEmail').innerText = email;
-  msg.innerHTML='<div class="msg">✅ Welcome '+name+'! Going to Map...</div>';
-  setTimeout(function(){ show('mapPage'); initMaps(); },600);
+  msg.innerHTML='<div class="msg ok">✅ Account created for '+email+'! Going to Map...</div>';
+  showBottom(true);
+  setTimeout(function(){ show('mapPage'); initMaps(); },700);
+}
+function checkLogin(email, pass, msgEl){
+  email = email.trim().toLowerCase();
+  if(!isRealEmail(email)){ msgEl.innerHTML='<div class="msg err">Enter correct email - e.g. jonathan@gmail.com<br>“'+email+'” is NOT an email</div>'; return false; }
+  if(!pass || pass.length < 4){ msgEl.innerHTML='<div class="msg err">Password must be 4+ letters</div>'; return false; }
+  var saved = null;
+  try{ saved = JSON.parse(localStorage.getItem('anndrive_user')); }catch(e){}
+  if(!saved){ msgEl.innerHTML='<div class="msg err">No account found on this phone.<br>Signup first with Create Account.</div>'; return false; }
+  if(saved.email !== email){ msgEl.innerHTML='<div class="msg err">This email is not the one you signed up with.<br>You signed up with: '+saved.email+'</div>'; return false; }
+  if(saved.pass !== pass){ msgEl.innerHTML='<div class="msg err">Wrong password for '+email+'</div>'; return false; }
+  return true;
+}
+function goToMap(email){
+  document.getElementById('topEmail').innerText = email;
+  document.getElementById('profEmailInput').value = email;
+  try{ var s = JSON.parse(localStorage.getItem('anndrive_user')); if(s) document.getElementById('profNameInput').value = s.name; }catch(e){}
+  showBottom(true);
+  show('mapPage'); initMaps();
 }
 function doLogin(){
   var email = document.getElementById('liEmail').value;
   var pass = document.getElementById('liPass').value;
-  if(!email || !pass){ document.getElementById('loginMsg').innerHTML='<div class="msg">Enter Email + Password</div>'; return; }
-  document.getElementById('topEmail').innerText = email;
-  document.getElementById('profEmailInput').value = email;
-  show('mapPage'); initMaps();
+  var msg = document.getElementById('loginMsg');
+  if(!checkLogin(email, pass, msg)) return;
+  msg.innerHTML='<div class="msg ok">✅ Welcome back!</div>';
+  goToMap(email.trim().toLowerCase());
 }
 function doLogin2(){
   var email = document.getElementById('liEmail2').value;
   var pass = document.getElementById('liPass2').value;
-  if(!email || !pass){ document.getElementById('loginMsg2').innerHTML='<div class="msg">Enter Email + Password</div>'; return; }
-  document.getElementById('topEmail').innerText = email;
-  show('mapPage'); initMaps();
+  var msg = document.getElementById('loginMsg2');
+  if(!checkLogin(email, pass, msg)) return;
+  msg.innerHTML='<div class="msg ok">✅ Welcome back!</div>';
+  goToMap(email.trim().toLowerCase());
 }
+function doLogout(){ showBottom(false); show('signupPage'); }
 var map, markers=[], youMarker, currentLayer;
 var youLat=6.2833, youLng=-10.6667;
 function initMaps(){
   if(map) return;
   map = L.map('map').setView([youLat,youLng],15);
-  // REAL MAP - VOYAGER - Like OpenStreet but BETTER - cleaner, street names, colors
   currentLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO - Voyager'}).addTo(map);
   youMarker = L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('🔵 YOU');
   addDriver(6.288,-10.655,'Musa - Keke','#2ECC71','keke');
@@ -198,18 +234,9 @@ function changeMap(type){
   document.getElementById('btnOSM').classList.remove('on');
   document.getElementById('btnSat').classList.remove('on');
   map.removeLayer(currentLayer);
-  if(type==='voyager'){
-    document.getElementById('btnVoyager').classList.add('on');
-    currentLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO Voyager'}).addTo(map);
-  }
-  if(type==='osm'){
-    document.getElementById('btnOSM').classList.add('on');
-    currentLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-  }
-  if(type==='sat'){
-    document.getElementById('btnSat').classList.add('on');
-    currentLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri Satellite'}).addTo(map);
-  }
+  if(type==='voyager'){ document.getElementById('btnVoyager').classList.add('on'); currentLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO Voyager'}).addTo(map); }
+  if(type==='osm'){ document.getElementById('btnOSM').classList.add('on'); currentLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map); }
+  if(type==='sat'){ document.getElementById('btnSat').classList.add('on'); currentLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'© Esri Satellite'}).addTo(map); }
 }
 function check7pm(){
   var h = new Date().getHours();
