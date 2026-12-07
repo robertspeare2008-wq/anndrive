@@ -3,128 +3,59 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANNDRIVE - Supabase Connected</title>
+<title>ANNDRIVE - Liberia</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#f2f2f2}
-.page{display:none;padding:14px;padding-bottom:90px}.page.active{display:block}
-.top{background:#000;color:#fff;padding:14px;border-radius:0 0 16px 16px;text-align:center}
-.logo{font-size:26px;font-weight:900}.logo span{color:#FFD700}
-.sub{font-size:11px;color:#bbb}
-.card{background:#fff;border-radius:16px;padding:16px;margin-top:12px}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:8px 0}
-.btn{width:100%;padding:13px;border:0;border-radius:25px;font-weight:800;cursor:pointer;margin-top:8px}
-.btn-yellow{background:#FFD700}.btn-black{background:#000;color:#FFD700}.btn-outline{background:#fff;border:2px solid #FFD700}.btn-grey{background:#ddd;color:#666}
-#map{height:340px;width:100%;border-radius:16px;margin-top:12px;border:2px solid #000;z-index:1}
-.cats{display:flex;gap:6px;overflow:auto;margin-top:10px}.cat{white-space:nowrap;padding:8px 12px;background:#fff;border-radius:20px;font-size:12px;border:1px solid #ddd}.cat.active{background:#000;color:#FFD700}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#000;display:flex;justify-content:space-around;padding:12px 0 16px;color:#888;font-size:11px;text-align:center;z-index:1000}
-.coming{background:#FFF3CD;border:1px solid #FFD700;padding:10px;border-radius:12px;font-size:12px;margin-top:10px;text-align:center}
-.success{background:#D4EDDA;border:1px solid #2ECC71;padding:10px;border-radius:12px;font-size:12px;margin-top:10px;text-align:center}
-.code-box{display:flex;gap:8px;justify-content:center}.code-box input{width:45px;text-align:center;font-size:20px}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
+body{background:#F6F8F5;color:#1a1a1a}
+.page{display:none;padding:16px;padding-bottom:100px}.page.active{display:block}
+.header{background:linear-gradient(135deg,#0E7A3D,#FFD700);color:#fff;padding:20px 16px;border-radius:0 0 28px 28px;text-align:left;box-shadow:0 4px 20px #0002}
+.header h1{font-size:30px;font-weight:900;letter-spacing:1px}.header h1 span{color:#fff;background:#000;padding:2px 10px;border-radius:12px;font-size:18px}
+.header p{font-size:12px;opacity:.9;margin-top:4px}
+.card{background:#fff;border-radius:22px;padding:18px;margin-top:14px;box-shadow:0 4px 14px #0001;border:1px solid #eee}
+.card h3{font-size:17px;margin-bottom:6px}
+input,select{width:100%;padding:13px;border:1.5px solid #E6E6E6;border-radius:14px;margin:7px 0;font-size:14px;background:#FAFAFA;outline:none}
+input:focus{border-color:#0E7A3D;background:#fff}
+.btn{width:100%;padding:14px;border:0;border-radius:26px;font-weight:800;cursor:pointer;margin-top:8px;font-size:15px}
+.btn-green{background:#0E7A3D;color:#fff}.btn-gold{background:#FFD700;color:#000}.btn-white{background:#fff;border:2px solid #0E7A3D;color:#0E7A3D}.btn-off{background:#EDEDED;color:#999}
+#map{height:340px;width:100%;border-radius:22px;margin-top:14px;border:3px solid #fff;box-shadow:0 4px 16px #0002;z-index:1}
+#map2{height:220px;width:100%;border-radius:22px;margin-top:14px;border:3px solid #FFD700;z-index:1}
+.pills{display:flex;gap:7px;overflow:auto;margin-top:12px;padding-bottom:4px}.pill{white-space:nowrap;padding:9px 14px;background:#fff;border-radius:22px;font-size:12px;font-weight:600;border:1px solid #eee;box-shadow:0 2px 6px #0001}.pill.active{background:#0E7A3D;color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;margin-top:10px}.legend span{background:#fff;padding:6px 10px;border-radius:20px;border:1px solid #eee}
+.notice{background:#FFF8E1;border:1px dashed #FFD700;padding:11px;border-radius:14px;font-size:12px;text-align:center;margin-top:10px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0 18px;border-top:1px solid #eee;z-index:1000}.bottom div{text-align:center;font-size:11px;color:#999}.bottom .on{color:#0E7A3D;font-weight:800}
+.code-row{display:flex;gap:8px;justify-content:center}.code-row input{width:46px;text-align:center;font-size:20px;font-weight:800}
 </style>
 </head>
 <body>
 
-<!-- PAGE 1 SIGNUP - REAL SUPABASE -->
+<!-- PAGE 1 SIGNUP -->
 <div id="p1" class="page active">
-<div class="top"><div class="logo">ANN<span>DRIVE</span></div><div class="sub">Connected to Supabase ✅</div></div>
-<div class="card"><h3>Sign Up - Real</h3>
-<input id="suName" placeholder="Your Name - e.g. Sarah">
-<input id="suEmail" placeholder="Email - you@gmail.com">
-<input id="suPass" type="password" placeholder="Password - min 6 letters">
-<select id="suRole"><option value="individual">Individual - Person</option><option value="driver">Driver</option></select>
-<select id="suVehicle"><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option><option>Truck</option><option>None</option></select>
-<button class="btn btn-yellow" onclick="doSignup()">CREATE ACCOUNT →</button>
-<div id="signupMsg"></div>
-<div class="coming">This will send REAL code to your Gmail via Supabase.</div>
-</div></div>
+<div class="header"><h1>ANN<span>DRIVE</span></h1><p>Liberia • See who is coming towards you • Paynesville</p></div>
+<div class="card"><h3>Create Account</h3>
+<input placeholder="Your Name - e.g. Sarah">
+<input placeholder="Email - you@gmail.com">
+<input type="password" placeholder="Password">
+<select><option>Individual - Person</option><option>Driver</option></select>
+<select><option>Prefer: Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option><option>Truck</option><option>None</option></select>
+<button class="btn btn-green" onclick="show('p2')">CREATE ACCOUNT →</button>
+</div>
+<div class="card"><h3>Your Colors</h3><p style="font-size:13px;line-height:1.7">🔵 You = Blue<br>🟢 Keke = Green<br>🟡 Taxi = Yellow<br>🔴 Bike = Red<br>🟤 Bus = Brown<br>⚪ Person = White<br>⚫ Other = Grey</p></div>
+</div>
 
-<!-- PAGE 2 CONFIRM - REAL OTP -->
+<!-- PAGE 2 CONFIRM -->
 <div id="p2" class="page">
-<div class="top"><div class="logo">ANN<span>DRIVE</span></div><div class="sub">CHECK YOUR GMAIL</div></div>
-<div class="card"><h3>Enter 6-Digit Code</h3><p id="showEmailText">Check your Gmail</p>
-<div class="code-box"><input id="c1" maxlength="1"><input id="c2" maxlength="1"><input id="c3" maxlength="1"><input id="c4" maxlength="1"><input id="c5" maxlength="1"><input id="c6" maxlength="1"></div>
-<button class="btn btn-yellow" onclick="doVerify()">CONFIRM EMAIL</button>
-<button class="btn btn-outline" onclick="doResend()">RESEND CODE</button>
-<div id="verifyMsg"></div>
+<div class="header"><h1>ANN<span>DRIVE</span></h1><p>Confirm your email</p></div>
+<div class="card"><h3>Enter Code From Your Email</h3><p style="font-size:13px;color:#666">We sent a code to your email. Check inbox.</p>
+<div class="code-row"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
+<button class="btn btn-green" onclick="show('p3');initMaps()">CONFIRM AND GO TO MAP →</button>
+<button class="btn btn-white" onclick="alert('Code resent')">RESEND CODE</button>
 </div></div>
 
-<!-- PAGE 3 MAP -->
+<!-- PAGE 3 HOMEPAGE + MAP -->
 <div id="p3" class="page">
-<div class="top"><div class="logo">ANN<span>DRIVE</span></div><div class="sub">Paynesville • <span style="color:#2D9CFF">● YOU BLUE</span> • <span id="userEmailTop">Verified</span></div></div>
-<div class="cats"><div class="cat active">All</div><div class="cat">🛺 Keke Green</div><div class="cat">🚕 Taxi Yellow</div><div class="cat">🏍️ Bike Red</div><div class="cat">🚌 Bus Brown</div><div class="cat">⚪ Person White</div></div>
+<div class="header"><h1>ANN<span>DRIVE</span></h1><p>Paynesville • <b>● YOU - BLUE DOT</b> • Map OFF 7PM - 6AM</p></div>
+<div class="pills"><div class="pill active">All</div><div class="pill">🛺 Keke Green</div><div class="pill">🚕 Taxi Yellow</div><div class="pill">🏍️ Bike Red</div><div class="pill">🚌 Bus Brown</div><div class="pill">⚪ Person White</div><div class="pill">📍 Business</div></div>
 <div id="map"></div>
-<div class="card" style="font-size:12px">🔵 You Blue &nbsp; 🟢 Keke Green &nbsp; 🟡 Taxi Yellow &nbsp; 🔴 Bike Red &nbsp; 🟤 Bus Brown &nbsp; ⚪ Person White &nbsp; ⚫ Other Grey<br><br><b>Live:</b> <span id="mapStatus">Getting GPS...</span></div>
-<button class="btn btn-grey" disabled>👋 WAVE - DISABLED - Step 3</button>
-<div class="coming">Wave comes in Step 3 after we add payment + live drivers table.</div>
-</div>
-
-<!-- PAGE 4 WAVE DISABLED -->
-<div id="p4" class="page">
-<div class="top"><div class="logo">ANN<span>DRIVE</span> - WAVE</div><div class="sub">Step 3 Coming</div></div>
-<div class="card"><h3>Wave</h3><p>Wave is DISABLED until Step 3. No fake payment.</p><button class="btn btn-grey" disabled>PAY $0.10 - DISABLED</button></div>
-<button class="btn btn-black" onclick="show('p3')">← BACK TO MAP</button>
-</div>
-
-<!-- PAGE 5 BUSINESS DISABLED -->
-<div id="p5" class="page">
-<div class="top"><div class="logo">ANN<span>DRIVE</span> FOR BUSINESS</div><div class="sub">$20 - Step 4 Coming</div></div>
-<div class="card"><input placeholder="Business Name"><button class="btn btn-grey" disabled>ENABLE BUSINESS - PAY $20 - DISABLED</button><div class="coming">Business payment in Step 4.</div></div>
-<button class="btn btn-black" onclick="show('p7')">← BACK TO PROFILE</button>
-</div>
-
-<!-- PAGE 6 NOTIFICATIONS -->
-<div id="p6" class="page">
-<div class="top"><div class="logo">NOTIFICATIONS</div></div>
-<div class="card" id="notifCard">✅ <b>Welcome to Anndrive</b><br><small>Your account is connected to Supabase</small></div>
-</div>
-
-<!-- PAGE 7 PROFILE - REAL SAVE TO SUPABASE -->
-<div id="p7" class="page">
-<div class="top"><div class="logo">MY PROFILE</div><div class="sub">Saved to Supabase</div></div>
-<div class="card"><b>Name:</b> <span id="profName">-</span><br><b>Email:</b> <span id="profEmail">-</span><br><b>Dot:</b> 🔵 Blue<br><b>Profile: <span id="pct">60%</span></b><br><button class="btn btn-yellow" onclick="document.getElementById('kyc').style.display='block'">COMPLETE PROFILE</button>
-<div id="kyc" style="display:none;margin-top:12px"><p style="font-size:12px">Driver: ID + License + Plate<br>Individual: ID Only - For now we save text, photo upload in Step 3</p><input id="kycId" placeholder="ID Number - e.g. 12345"><input id="kycLicense" placeholder="Driver License - if Driver"><input id="kycPlate" placeholder="Vehicle Plate - if Driver"><button class="btn btn-yellow" onclick="saveProfile()">SAVE PROFILE TO SUPABASE</button><div id="profileMsg"></div></div></div>
-<div class="card"><button class="btn btn-black" onclick="show('p5')">🏪 BUSINESS - COMING SOON</button><button class="btn btn-outline" onclick="doLogout()">LOG OUT</button></div>
-</div>
-
-<!-- PAGE 8 PRIVACY -->
-<div id="p8" class="page">
-<div class="top"><div class="logo">PRIVACY</div></div>
-<div class="card"><h2>🌙 Map OFF 7PM - 6AM</h2><p>Home Zone Hidden, Ghost Mode, Only 1 Driver Sees You, ID Private.</p></div>
-</div>
-
-<div class="bottom">
-<div onclick="show('p3')">🏠<br>Home</div>
-<div onclick="show('p6')">🔔<br>Alerts</div>
-<div onclick="show('p4')">👋<br>Wave</div>
-<div onclick="show('p8')">🌙<br>Privacy</div>
-<div onclick="show('p7')">👤<br>Profile</div>
-</div>
-
-<script>
-// ===== SUPABASE CONNECTION - YOUR KEYS =====
-const SUPABASE_URL = "https://kdwceoekajxqtbidkckp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa";
-const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let currentEmail = "";
-
-function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);setTimeout(()=>{if(map)map.invalidateSize();},300);}
-
-// --- SIGNUP REAL ---
-async function doSignup(){
-  const name=document.getElementById('suName').value;
-  const email=document.getElementById('suEmail').value;
-  const pass=document.getElementById('suPass').value;
-  const role=document.getElementById('suRole').value;
-  const vehicle=document.getElementById('suVehicle').value;
-  const msg=document.getElementById('signupMsg');
-  if(!email||!pass){msg.innerHTML='<div class="coming">Please enter Email + Password</div>';return;}
-  msg.innerHTML='<div class="coming">Sending code to '+email+'... Please wait...</div>';
-  currentEmail=email;
-  // 1. Create user in Supabase Auth - this sends email
-  const {data,error}=await supabaseClient.auth.signUp({email:email,password:pass,options:{data:{full_name:name,role:role,vehicle:vehicle}}});
-  if(error){
+<div class="legend"><span>🔵 You Blue
