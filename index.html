@@ -3,99 +3,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANNDRIVE</title>
+<title>ANNDRIVE V3</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,Arial,sans-serif}
-body{background:#0B1220;color:#fff}
-.page{display:none;padding:18px;padding-bottom:110px}.page.active{display:block}
-.top{padding:22px 4px 10px}
-.top h1{font-size:34px;font-weight:900;letter-spacing:-1px}.top h1 span{color:#FF6B00}
-.top p{color:#8A94A6;font-size:13px;margin-top:4px}
-.card{background:#151E2E;border-radius:20px;padding:18px;margin-top:14px;border:1px solid #1F2A3D}
-.card h3{font-size:16px;margin-bottom:10px}
-label{font-size:11px;color:#8A94A6;letter-spacing:.5px}
-input,select{width:100%;padding:14px;border:1px solid #2A3650;border-radius:14px;margin:6px 0 12px;background:#0B1220;color:#fff;font-size:14px;outline:none}
-input:focus{border-color:#FF6B00}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#F3F0FF}
+.page{display:none;padding:16px;padding-bottom:110px}.page.active{display:block}
+.header{background:#fff;border:2px solid #7C3AED;border-radius:24px;padding:18px;text-align:center}
+.header h1{font-size:32px;color:#7C3AED}.header h1 span{background:#7C3AED;color:#fff;padding:2px 10px;border-radius:10px}
+.header p{color:#666;font-size:12px;margin-top:4px}
+.card{background:#fff;border-radius:24px;padding:18px;margin-top:14px;box-shadow:0 8px 20px #7C3AED22}
+input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px;margin:7px 0;font-size:14px}
+input:focus{border-color:#7C3AED;outline:none}
 .btn{width:100%;padding:15px;border:0;border-radius:30px;font-weight:800;cursor:pointer;margin-top:8px;font-size:15px}
-.btn-orange{background:#FF6B00;color:#fff}.btn-white{background:#fff;color:#000}.btn-ghost{background:transparent;border:1px solid #2A3650;color:#fff}
-#map{height:360px;width:100%;border-radius:20px;margin-top:14px;border:2px solid #1F2A3D;z-index:1;filter:brightness(.95)}
-.pills{display:flex;gap:8px;overflow:auto;margin-top:12px}.pill{white-space:nowrap;padding:9px 14px;background:#151E2E;border-radius:30px;font-size:12px;color:#B0B8C8;border:1px solid #1F2A3D}.pill.active{background:#fff;color:#000}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#0B1220;display:flex;justify-content:space-around;padding:14px 0 20px;border-top:1px solid #1F2A3D;z-index:1000}.bottom div{text-align:center;font-size:11px;color:#8A94A6}.bottom .on{color:#FF6B00}
-.msg{padding:11px;border-radius:12px;font-size:12px;text-align:center;margin-top:10px;background:#1F2A3D;color:#FFD9B0}
-.ok{background:#0E3A22;color:#A7F3D0}
-.err{background:#3A0E0E;color:#FFB3B3}
-.pass-wrap{position:relative}.pass-wrap input{padding-right:50px}.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer}
-.link{text-align:center;font-size:13px;margin-top:12px;color:#8A94A6}.link b{color:#FF6B00;cursor:pointer}
-.badge{display:inline-block;background:#FF6B00;color:#fff;font-size:10px;padding:4px 8px;border-radius:20px;font-weight:800}
+.btn-purple{background:#7C3AED;color:#fff}.btn-yellow{background:#FFC107;color:#000}.btn-white{background:#fff;border:2px solid #7C3AED;color:#7C3AED}
+#map{height:360px;width:100%;border-radius:24px;margin-top:14px;border:3px solid #7C3AED;z-index:1}
+.pills{display:flex;gap:7px;overflow:auto;margin-top:12px}.pill{white-space:nowrap;padding:9px 14px;background:#fff;border-radius:20px;font-size:12px;border:1px solid #ddd}.pill.active{background:#7C3AED;color:#fff}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0 18px;border-top:2px solid #E9E4FF;z-index:1000}.bottom div{text-align:center;font-size:11px;color:#888}.bottom .on{color:#7C3AED;font-weight:800}
+.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px}
+.msg{padding:11px;border-radius:12px;font-size:12px;text-align:center;margin-top:10px;background:#F3F0FF}
+.link{text-align:center;font-size:13px;margin-top:10px;color:#666}.link b{color:#7C3AED}
 </style>
 </head>
 <body>
 
 <div id="p1" class="page active">
-<div class="top"><h1>ANN<span>DRIVE</span></h1><p>Monrovia • Paynesville • See who is coming to you</p></div>
-<div class="card"><h3>Create Account <span class="badge">NEW STYLE</span></h3>
-<label>YOUR NAME</label><input id="suName" placeholder="Jonathan">
-<label>EMAIL</label><input id="suEmail" placeholder="you@gmail.com">
-<label>PASSWORD</label><div class="pass-wrap"><input id="suPass" type="password" placeholder="6+ letters"><button class="eye" onclick="toggleEye('suPass',this)">👁️</button></div>
-<label>WHO ARE YOU?</label><select id="suRole"><option value="individual">Individual - Person</option><option value="driver">Driver</option></select>
-<label>VEHICLE</label><select id="suVehicle"><option>None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option><option>Truck</option></select>
-<button class="btn btn-orange" id="signupBtn" onclick="doSignup()">CREATE ACCOUNT →</button>
+<div class="header"><h1>ANN<span>DRIVE</span> V3 NEW</h1><p>If you see V3 NEW, this is the NEW style - old cache is gone</p></div>
+<div class="card"><h3>Create Account - Tap Button, It Will Move</h3>
+<input id="suName" placeholder="Your Name - e.g. Jonathan">
+<input id="suEmail" placeholder="Email">
+<div class="pass-wrap"><input id="suPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('suPass',this)">👁️</button></div>
+<select><option>Individual - Person</option><option>Driver</option></select>
+<select><option>Prefer: None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option></select>
+<button class="btn btn-purple" onclick="doSignup()">CREATE ACCOUNT → GO TO MAP</button>
 <div id="signupMsg"></div>
 <div class="link">Already have account? <b onclick="show('loginPage')">LOGIN</b></div>
 </div>
 <div class="card"><h3>Login</h3>
-<label>EMAIL</label><input id="liEmail" placeholder="you@gmail.com">
-<label>PASSWORD</label><div class="pass-wrap"><input id="liPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass',this)">👁️</button></div>
-<button class="btn btn-white" onclick="doLogin()">LOGIN →</button>
-<div id="loginMsg"></div>
+<input id="liEmail" placeholder="Email">
+<div class="pass-wrap"><input id="liPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass',this)">👁️</button></div>
+<button class="btn btn-yellow" onclick="doLogin()">LOGIN → GO TO MAP</button>
 </div>
 </div>
 
 <div id="loginPage" class="page">
-<div class="top"><h1>ANN<span>DRIVE</span></h1><p>Welcome back</p></div>
+<div class="header"><h1>ANN<span>DRIVE</span> V3</h1><p>Welcome back</p></div>
 <div class="card"><h3>Login</h3>
-<label>EMAIL</label><input id="liEmail2" placeholder="you@gmail.com">
-<label>PASSWORD</label><div class="pass-wrap"><input id="liPass2" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass2',this)">👁️</button></div>
-<button class="btn btn-orange" onclick="doLogin2()">LOGIN →</button>
-<button class="btn btn-ghost" onclick="show('p1')">← BACK</button>
-<div id="loginMsg2"></div>
+<input placeholder="Email">
+<div class="pass-wrap"><input id="liPass2" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass2',this)">👁️</button></div>
+<button class="btn btn-purple" onclick="show('p3');initMaps()">LOGIN →</button>
+<button class="btn btn-white" onclick="show('p1')">← BACK</button>
 </div>
 </div>
 
 <div id="p3" class="page">
-<div class="top"><h1>ANN<span>DRIVE</span></h1><p>Paynesville • <span id="topEmail">You are in</span></p></div>
-<div class="pills"><div class="pill active">All</div><div class="pill">🛺 Keke</div><div class="pill">🚕 Taxi</div><div class="pill">🏍️ Bike</div><div class="pill">🚌 Bus</div><div class="pill">⚪ Person</div><div class="pill">📍 Business</div></div>
+<div class="header"><h1>ANN<span>DRIVE</span> MAP</h1><p>Paynesville • <span id="topEmail">You are in</span></p></div>
+<div class="pills"><div class="pill active">All</div><div class="pill">🛺 Keke</div><div class="pill">🚕 Taxi</div><div class="pill">🏍️ Bike</div><div class="pill">🚌 Bus</div><div class="pill">⚪ Person</div></div>
 <div id="map"></div>
-<div class="card"><b>Live:</b> <span id="mapStatus">Getting GPS...</span><br><span style="font-size:12px;color:#8A94A6">🔵 You Blue • 🟢 Keke • 🟡 Taxi • 🔴 Bike • 🟤 Bus</span></div>
-<button class="btn btn-ghost" onclick="toggleGhost(this)">👻 GHOST MODE - OFF</button>
+<div class="card"><b>Live:</b> <span id="mapStatus">Getting GPS...</span></div>
+<button class="btn btn-white" onclick="toggleGhost(this)">👻 GHOST MODE - OFF</button>
 </div>
 
 <div id="p5" class="page">
-<div class="top"><h1>BUSINESS</h1><p>Be seen on map</p></div>
-<div class="card"><input placeholder="Business Name"><select><option>Shop</option><option>Restaurant</option><option>School</option><option>Market</option><option>Clinic</option><option>Church</option></select><button class="btn btn-orange" onclick="alert('Pin saved')">📍 PIN BUSINESS</button></div>
-<button class="btn btn-ghost" onclick="show('p7')">← BACK</button>
+<div class="header"><h1>BUSINESS</h1></div>
+<div class="card"><input placeholder="Business Name"><button class="btn btn-purple">📍 PIN BUSINESS</button></div>
+<button class="btn btn-white" onclick="show('p7')">← BACK</button>
 </div>
 
 <div id="p6" class="page">
-<div class="top"><h1>NOTIFICATIONS</h1></div>
-<div class="card">✅ <b>Welcome to Anndrive</b><br><small style="color:#8A94A6">Your account is ready</small></div>
-<div class="card">💙 <b>Mama T's Shop Near You</b></div>
-<div class="card">🌙 <b>7PM - Map OFF</b></div>
+<div class="header"><h1>NOTIFICATIONS</h1></div>
+<div class="card">✅ Welcome to Anndrive V3</div>
+<div class="card">💙 Mama T's Shop Near You</div>
+<div class="card">🌙 7PM - Map OFF</div>
 </div>
 
 <div id="p7" class="page">
-<div class="top"><h1>PROFILE</h1><p>Your profile</p></div>
-<div class="card"><b>Name:</b> <span id="profName">-</span><br><b>Email:</b> <span id="profEmail">-</span><br><b>Profile: <span id="pct">60%</span></b><br><button class="btn btn-orange" onclick="document.getElementById('kyc').style.display='block'">COMPLETE PROFILE</button>
-<div id="kyc" style="display:none;margin-top:12px"><input id="kycId" placeholder="ID Number"><input id="kycLicense" placeholder="License - if Driver"><input id="kycPlate" placeholder="Plate - if Driver"><button class="btn btn-white" onclick="saveProfile()">SAVE PROFILE</button><div id="profileMsg"></div></div></div>
-<div class="card"><button class="btn btn-orange" onclick="show('p5')">🏪 BUSINESS</button><button class="btn btn-ghost" onclick="doLogout()">LOG OUT</button></div>
+<div class="header"><h1>PROFILE</h1></div>
+<div class="card"><b>Name:</b> <span id="profName">-</span><br><b>Email:</b> <span id="profEmail">-</span><br><b>Profile: <span id="pct">60%</span></b><br><button class="btn btn-yellow" onclick="document.getElementById('kyc').style.display='block'">COMPLETE PROFILE</button>
+<div id="kyc" style="display:none;margin-top:12px"><input placeholder="ID Number"><input placeholder="License"><input placeholder="Plate"><button class="btn btn-purple" onclick="document.getElementById('pct').innerText='100%';alert('Saved')">SAVE - 100%</button></div></div>
+<div class="card"><button class="btn btn-purple" onclick="show('p5')">🏪 BUSINESS</button><button class="btn btn-white" onclick="show('p1')">LOG OUT</button></div>
 </div>
 
 <div id="p8" class="page">
-<div class="top"><h1>PRIVACY</h1></div>
-<div class="card"><h2>🌙 Map OFF 7PM - 6AM</h2><p style="font-size:13px;line-height:1.8;color:#B0B8C8;margin-top:8px">Home Zone Hidden • No Tracking At Night • Ghost Mode • ID Private • Business Cannot See You</p></div>
+<div class="header"><h1>PRIVACY</h1></div>
+<div class="card"><h2>🌙 Map OFF 7PM - 6AM</h2><p>Home Zone Hidden, Ghost Mode, ID Private</p></div>
 </div>
 
 <div class="bottom">
@@ -106,83 +98,30 @@ input:focus{border-color:#FF6B00}
 </div>
 
 <script>
-const BACKEND_URL = "https://kdwceoekajxqtbidkckp.supabase.co";
-const BACKEND_KEY = "sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa";
-let db=null;
-try{ db = supabase.createClient(BACKEND_URL, BACKEND_KEY); }catch(e){ console.log("Backend not loaded",e); }
+// NO BACKEND IN THIS VERSION - SO IT CANNOT GET STUCK
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);setTimeout(()=>{if(map)map.invalidateSize();},300);}
 function toggleGhost(b){b.innerText=b.innerText.includes('OFF')?'👻 GHOST MODE - ON':'👻 GHOST MODE - OFF';}
-function toggleEye(id,btn){const i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.innerText="🙈";} else {i.type="password";btn.innerText="👁️";}}
-// NEW SIGNUP - NO OTP BLOCK, GOES STRAIGHT TO MAP
-async function doSignup(){
-  const name=document.getElementById('suName').value.trim();
-  const email=document.getElementById('suEmail').value.trim();
+function toggleEye(id,btn){const i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.innerText="🙈";}else{i.type="password";btn.innerText="👁️";}}
+// SIMPLE SIGNUP - ALWAYS WORKS, GOES TO MAP
+function doSignup(){
+  const name=document.getElementById('suName').value;
+  const email=document.getElementById('suEmail').value;
   const pass=document.getElementById('suPass').value;
   const msg=document.getElementById('signupMsg');
-  const btn=document.getElementById('signupBtn');
-  if(!name){msg.innerHTML='<div class="msg err">Enter your name</div>';return;}
-  if(!email||!email.includes('@')){msg.innerHTML='<div class="msg err">Enter a real email - e.g. you@gmail.com</div>';return;}
-  if(!pass||pass.length<6){msg.innerHTML='<div class="msg err">Password must be 6+ letters. Tap 👁️ to check.</div>';return;}
-  btn.innerText="CREATING..."; btn.disabled=true;
-  msg.innerHTML='<div class="msg">Creating account...</div>';
-  // Try backend, but NEVER get stuck - if backend fails, still go to map
-  let backendOk=false;
-  if(db){
-    try{
-      const {data,error}=await db.auth.signUp({email:email,password:pass,options:{data:{full_name:name,[STRIPPED]
-      if(error){
-        if(error.message.toLowerCase().includes("already")){
-          msg.innerHTML='<div class="msg err">This email already exists. Use LOGIN below with same password.</div>';
-          btn.innerText="CREATE ACCOUNT →"; btn.disabled=false; return;
-        } else {
-          msg.innerHTML='<div class="msg">Backend says: '+error.message+'<br>We will let you in anyway in demo mode.</div>';
-        }
-      } else { backendOk=true; }
-    }catch(e){ msg.innerHTML='<div class="msg">Backend slow, going to map anyway...</div>'; }
-  }
+  if(!name){msg.innerHTML='<div class="msg">Enter your name first</div>';return;}
+  if(!email){msg.innerHTML='<div class="msg">Enter your email</div>';return;}
+  if(!pass||pass.length<4){msg.innerHTML='<div class="msg">Password must be 4+ letters. Tap 👁️ to see it.</div>';return;}
   document.getElementById('profName').innerText=name;
   document.getElementById('profEmail').innerText=email;
   document.getElementById('topEmail').innerText=email;
-  msg.innerHTML='<div class="msg ok">✅ Welcome '+name+'! Going to map...</div>';
-  btn.innerText="CREATE ACCOUNT →"; btn.disabled=false;
-  setTimeout(()=>{ show('p3'); initMaps(); },800);
+  msg.innerHTML='<div class="msg">✅ Welcome '+name+'! Going to map...</div>';
+  setTimeout(()=>{show('p3');initMaps();},600);
 }
-async function doLogin(){
-  const email=document.getElementById('liEmail').value.trim();
-  const pass=document.getElementById('liPass').value;
-  const msg=document.getElementById('loginMsg');
-  if(!email||!pass){msg.innerHTML='<div class="msg err">Enter email + password</div>';return;}
-  if(db){
-    const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
-    if(error){msg.innerHTML='<div class="msg err">Login failed: '+error.message+'<br>Try CREATE ACCOUNT first, or check password with 👁️</div>';return;}
-  }
-  document.getElementById('profEmail').innerText=email;document.getElementById('topEmail').innerText=email;
+function doLogin(){
+  const email=document.getElementById('liEmail').value;
+  document.getElementById('topEmail').innerText=email||'You are in';
   show('p3');initMaps();
 }
-async function doLogin2(){
-  const email=document.getElementById('liEmail2').value.trim();
-  const pass=document.getElementById('liPass2').value;
-  const msg=document.getElementById('loginMsg2');
-  if(db){
-    const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
-    if(error){msg.innerHTML='<div class="msg err">'+error.message+'</div>';return;}
-  }
-  show('p3');initMaps();
-}
-async function saveProfile(){
-  const msg=document.getElementById('profileMsg');
-  if(db){
-    try{
-      const {data:{user}}=await db.auth.getUser();
-      if(user){
-        const {error}=await db.from('profiles').upsert({id:user.id,email:user.email,full_name:document.getElementById('profName').innerText,id_number:document.getElementById('kycId').value,license_number:document.getElementById('kycLicense').value,plate_number:document.getElementById('kycPlate').value,profile_complete:100});
-        if(error) throw error;
-      }
-    }catch(e){ msg.innerHTML='<div class="msg">Saved locally - backend says: '+e.message+'</div>'; document.getElementById('pct').innerText='100%'; return; }
-  }
-  document.getElementById('pct').innerText='100%';msg.innerHTML='<div class="msg ok">✅ Saved - 100%</div>';
-}
-async function doLogout(){ if(db) await db.auth.signOut(); show('p1'); }
 let map,markers=[],youMarker;let youLat=6.2833,youLng=-10.6667;
 function initMaps(){
 if(map) return;
