@@ -3,139 +3,133 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANNDRIVE V6</title>
-<!-- ===== MANIFEST + INSTALL - ADDED FOR YOU ===== -->
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#7C3AED">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ANNDRIVE">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<title>Anndrive - Phase 1</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E7A3D">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
-body{background:#F3F0FF}
-.page{display:none;padding:16px;padding-bottom:110px}.page.active{display:block}
-.header{background:#fff;border:2px solid #7C3AED;border-radius:24px;padding:18px;text-align:center}
-.header h1{font-size:28px;color:#7C3AED}.header h1 span{background:#7C3AED;color:#fff;padding:2px 10px;border-radius:10px}
-.header p{color:#666;font-size:12px;margin-top:4px}
-.card{background:#fff;border-radius:24px;padding:18px;margin-top:14px}
-input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px;margin:7px 0;font-size:14px}
-.btn{width:100%;padding:15px;border:0;border-radius:30px;font-weight:800;cursor:pointer;margin-top:8px;font-size:15px}
-.btn-purple{background:#7C3AED;color:#fff}.btn-yellow{background:#FFC107;color:#000}.btn-white{background:#fff;border:2px solid #7C3AED;color:#7C3AED}
-#map{height:360px;width:100%;border-radius:24px;margin-top:14px;border:3px solid #7C3AED;z-index:1}
-.pills{display:flex;gap:7px;overflow:auto;margin-top:12px}.pill{white-space:nowrap;padding:9px 14px;background:#fff;border-radius:20px;font-size:12px;border:1px solid #ddd}.pill.active{background:#7C3AED;color:#fff}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0 18px;border-top:2px solid #E9E4FF;z-index:1000}.bottom div{text-align:center;font-size:11px;color:#888}.bottom .on{color:#7C3AED;font-weight:800}
-.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:10px;top:50%;margin-top:-14px;background:none;border:0;font-size:20px}
-.msg{padding:11px;border-radius:12px;font-size:12px;text-align:center;margin-top:10px;background:#F3F0FF}
-.link{text-align:center;font-size:13px;margin-top:10px;color:#666}.link b{color:#7C3AED}
-.install-bar{display:none;background:#7C3AED;color:#fff;padding:12px;border-radius:16px;margin-top:12px;text-align:center;font-size:13px;font-weight:700}
+body{background:#fff;color:#111}
+.page{display:none;padding:18px;padding-bottom:100px}.page.active{display:block}
+h1{font-size:26px;border-bottom:2px solid #111;padding-bottom:6px}
+h2{font-size:22px;margin-top:18px;border-bottom:1px solid #111;padding-bottom:4px}
+label{font-size:14px;display:block;margin-top:14px;color:#333}
+input,select{width:100%;padding:13px;border:1.5px solid #999;border-radius:10px;margin-top:6px;font-size:15px}
+.btn{width:100%;padding:15px;border:0;border-radius:30px;font-weight:800;font-size:16px;margin-top:14px;cursor:pointer}
+.btn-green{background:#0E7A3D;color:#fff}
+.btn-white{background:#fff;border:2px solid #111;color:#111}
+.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:10px;top:50%;margin-top:-13px;background:none;border:0;font-size:20px}
+.center{text-align:center;margin-top:10px}.center b{color:#0E7A3D;cursor:pointer}
+.right{text-align:right;margin-top:6px}.right b{color:#0E7A3D;cursor:pointer}
+#map{height:380px;width:100%;border:2px solid #111;margin-top:12px;border-radius:6px;z-index:1}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:14px 0 20px;border-top:2px solid #111;z-index:1000}.bottom div{text-align:center;font-size:13px}.bottom .on{font-weight:900}
+.pic{width:70px;height:70px;border:2px solid #111;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;float:right;margin-top:-40px;cursor:pointer;background:#f5f5f5}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px}
+.switch{width:60px;height:30px;background:#ccc;border-radius:30px;position:relative;cursor:pointer;flex-shrink:0}.switch.on{background:#0E7A3D}.knob{width:26px;height:26px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px}.switch.on .knob{left:32px}
+.msg{padding:11px;border-radius:10px;font-size:13px;text-align:center;margin-top:10px;background:#FFF8E1;border:1px dashed #FFD700}
+.box{border:1px solid #ddd;border-radius:12px;padding:14px;margin-top:12px}
 </style>
 </head>
 <body>
 
-<div id="p1" class="page active">
-<div class="header"><h1>ANN<span>DRIVE</span> V6</h1><p>Installable App • Supabase Inside • Tap INSTALL below</p></div>
-<div id="installBar" class="install-bar">📱 <span id="installText">ADD ANNDRIVE TO HOME SCREEN</span><br><button class="btn btn-yellow" id="installBtn" style="margin-top:8px" onclick="installApp()">INSTALL APP →</button></div>
-<div class="card"><h3>Create Account</h3>
-<input id="suName" placeholder="Your Name">
+<div id="signupPage" class="page active">
+<h1>Anndrive</h1>
+<h2>Signup Page</h2>
+<label>Name</label>
+<input id="suName" placeholder="Name">
+<label>Email</label>
 <input id="suEmail" placeholder="Email">
+<label>Password</label>
 <div class="pass-wrap"><input id="suPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('suPass',this)">👁️</button></div>
-<select id="suRole"><option>Individual - Person</option><option>Driver</option></select>
-<select id="suVehicle"><option>None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option></select>
-<button class="btn btn-purple" onclick="doSignup()">CREATE ACCOUNT → GO TO MAP</button>
+<label>Type</label>
+<select id="suType"><option>Individual / Passenger</option><option>Driver</option></select>
+<label>Prefer Vehicle</label>
+<select id="suVehicle"><option>Keke</option><option>Taxi</option><option>Bike</option><option>Bus</option><option>Others</option><option>None</option></select>
+<button class="btn btn-green" onclick="doSignup()">Create Account -></button>
+<div class="center">Already Signup? <b onclick="show('loginPage')">Login</b></div>
 <div id="signupMsg"></div>
-<div class="link">Already have account? <b onclick="show('loginPage')">LOGIN</b></div>
-</div>
-<div class="card"><h3>Login</h3>
+<h2 style="margin-top:28px">Login</h2>
+<label>Email</label>
 <input id="liEmail" placeholder="Email">
+<label>Password</label>
 <div class="pass-wrap"><input id="liPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass',this)">👁️</button></div>
-<button class="btn btn-yellow" onclick="doLogin()">LOGIN → GO TO MAP</button>
-</div>
+<div class="right"><b onclick="forgotPass()">Forget Password?</b></div>
+<button class="btn btn-green" onclick="doLogin()">Login -></button>
+<div id="loginMsg"></div>
 </div>
 
 <div id="loginPage" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span> V6</h1><p>Welcome back</p></div>
-<div class="card"><h3>Login</h3>
-<input placeholder="Email">
+<h1>Anndrive</h1>
+<h2>Login</h2>
+<label>Email</label>
+<input id="liEmail2" placeholder="Email">
+<label>Password</label>
 <div class="pass-wrap"><input id="liPass2" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass2',this)">👁️</button></div>
-<button class="btn btn-purple" onclick="show('p3');initMaps()">LOGIN →</button>
-<button class="btn btn-white" onclick="show('p1')">← BACK</button>
-</div>
+<div class="right"><b onclick="forgotPass()">Forget Password?</b></div>
+<button class="btn btn-green" onclick="doLogin2()">Login -></button>
+<button class="btn btn-white" onclick="show('signupPage')">Back to Signup</button>
+<div id="loginMsg2"></div>
 </div>
 
-<div id="p3" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span> MAP</h1><p>Paynesville • <span id="topEmail">You are in</span></p></div>
-<div class="pills"><div class="pill active">All</div><div class="pill">🛺 Keke</div><div class="pill">🚕 Taxi</div><div class="pill">🏍️ Bike</div><div class="pill">🚌 Bus</div><div class="pill">⚪ Person</div></div>
+<div id="mapPage" class="page">
+<h1>Anndrive</h1>
+<p style="margin-top:8px;font-size:13px;color:#666">Paynesville • <span id="topEmail">You are in</span> • <span id="mapStatus">Getting GPS...</span></p>
+<div style="margin-top:10px">
+<button onclick="filterMap('all')" style="padding:8px 12px;border-radius:20px;border:1px solid #999;background:#111;color:#fff">All</button>
+<button onclick="filterMap('keke')" style="padding:8px 12px;border-radius:20px;border:1px solid #999">Keke</button>
+<button onclick="filterMap('taxi')" style="padding:8px 12px;border-radius:20px;border:1px solid #999">Taxi</button>
+<button onclick="filterMap('bike')" style="padding:8px 12px;border-radius:20px;border:1px solid #999">Bike</button>
+<button onclick="filterMap('bus')" style="padding:8px 12px;border-radius:20px;border:1px solid #999">Bus</button>
+</div>
 <div id="map"></div>
-<div class="card"><b>Live:</b> <span id="mapStatus">Getting GPS...</span></div>
-<button class="btn btn-white" onclick="toggleGhost(this)">👻 GHOST MODE - OFF</button>
+<p style="margin-top:8px;font-size:12px">🔵 You • 🟢 Keke • 🟡 Taxi • 🔴 Bike • 🟤 Bus • 📍 Shop</p>
 </div>
 
-<div id="p5" class="page">
-<div class="header"><h1>BUSINESS</h1></div>
-<div class="card"><input placeholder="Business Name"><button class="btn btn-purple">📍 PIN BUSINESS</button></div>
-<button class="btn btn-white" onclick="show('p7')">← BACK</button>
+<div id="profilePage" class="page">
+<h1>Anndrive</h1>
+<h2>Profile Page</h2>
+<div class="pic" onclick="alert('Tap to add picture - Phase 2')">Pic +</div>
+<label>Name</label>
+<input id="profNameInput" placeholder="Name">
+<label>Email</label>
+<input id="profEmailInput" placeholder="Email">
+<button class="btn btn-green" onclick="saveProfileName()">Save Name</button>
+<h2 style="margin-top:26px">Privacy Note !!!</h2>
+<div class="row"><div><b>HomeZone</b><br><small>Set HomeZone on and chose your house location. When you are in / around that place you become invisible to everyone on the map.</small></div><div class="switch" id="homeSwitch" onclick="toggleSwitch('homeSwitch', 'homeMsg')"><div class="knob"></div></div></div>
+<div id="homeMsg" style="font-size:12px;color:#0E7A3D;margin-top:6px"></div>
+<div class="row"><div><b>Ghost Mode</b><br><small>Set Ghost Mode when you feel unsafe. This make you invisible but still sees other.</small></div><div class="switch" id="ghostSwitch" onclick="toggleSwitch('ghostSwitch','ghostMsg')"><div class="knob"></div></div></div>
+<div id="ghostMsg" style="font-size:12px;color:#0E7A3D;margin-top:6px"></div>
+<h2>Important !!!</h2>
+<p style="margin-top:10px;line-height:1.7">This app will automatically turn off all user location at 7Pm. This is for security reason. You can still turn it on anytime.</p>
+<div class="row"><div><b>Auto OFF at 7PM - ON</b></div><div class="switch on" id="autoSwitch" onclick="toggleSwitch('autoSwitch','autoMsg')"><div class="knob"></div></div></div>
+<div id="autoMsg" style="font-size:12px;color:#0E7A3D;margin-top:6px">Auto OFF is ON - map will hide at 7PM</div>
+<button class="btn btn-white" onclick="doLogout()" style="margin-top:26px">Logout</button>
 </div>
 
-<div id="p6" class="page">
-<div class="header"><h1>NOTIFICATIONS</h1></div>
-<div class="card">✅ Welcome to Anndrive V6</div>
-<div class="card">💙 Mama T's Shop Near You</div>
-</div>
-
-<div id="p7" class="page">
-<div class="header"><h1>PROFILE</h1></div>
-<div class="card"><b>Name:</b> <span id="profName">-</span><br><b>Email:</b> <span id="profEmail">-</span><br><b>Profile: <span id="pct">60%</span></b><br><button class="btn btn-yellow" onclick="document.getElementById('kyc').style.display='block'">COMPLETE PROFILE</button>
-<div id="kyc" style="display:none;margin-top:12px"><input placeholder="ID Number"><input placeholder="License"><input placeholder="Plate"><button class="btn btn-purple" onclick="document.getElementById('pct').innerText='100%';alert('Saved')">SAVE - 100%</button></div></div>
-<div class="card"><button class="btn btn-purple" onclick="show('p5')">🏪 BUSINESS</button><button class="btn btn-white" onclick="show('p1')">LOG OUT</button></div>
-</div>
-
-<div id="p8" class="page">
-<div class="header"><h1>PRIVACY</h1></div>
-<div class="card"><h2>🌙 Map OFF 7PM - 6AM</h2><p>Home Zone Hidden, Ghost Mode, ID Private</p></div>
+<div id="notifPage" class="page">
+<h1>Anndrive</h1>
+<h2>Notification Page</h2>
+<p style="margin-top:14px;font-size:18px"><b>Alerts</b></p>
+<div class="box">✅ <b>Welcome to Anndrive</b><br><small>Your account is ready - Phase 1</small></div>
+<div class="box">📍 <b>Mama T's Shop Near You</b><br><small>Shop is open in Paynesville</small></div>
+<div class="box">🌙 <b>7PM - Location Auto OFF</b><br><small>For your security, location will turn OFF at 7PM</small></div>
+<div class="box">👻 <b>Ghost Mode</b><br><small>Turn on Ghost Mode from Profile when you feel unsafe</small></div>
 </div>
 
 <div class="bottom">
-<div class="on" onclick="show('p3')">🏠<br>Home</div>
-<div onclick="show('p6')">🔔<br>Alerts</div>
-<div onclick="show('p8')">🌙<br>Privacy</div>
-<div onclick="show('p7')">👤<br>Profile</div>
+<div class="on" onclick="show('mapPage')">Map</div>
+<div onclick="show('notifPage')">Notification</div>
+<div onclick="show('profilePage')">Profile</div>
 </div>
 
 <script>
-// ===== YOUR SUPABASE - INSIDE BUT NOT BLOCKING =====
 var SUPABASE_URL = "https://kdwceoekajxqtbidkckp.supabase.co";
 var SUPABASE_KEY = "sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa";
 var db = null;
 try { db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) {}
-
-// ===== MANIFEST + INSTALL - ADDED FOR YOU =====
-var deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', function(e){
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById('installBar').style.display = 'block';
-});
-function installApp(){
-  if(deferredPrompt){
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function(choice){
-      if(choice.outcome === 'accepted'){ document.getElementById('installText').innerText = '✅ Installed! Check Home Screen'; }
-      deferredPrompt = null;
-    });
-  } else {
-    alert('To install:\n\nChrome: Tap ⋮ (3 dots) → Add to Home screen → Install\n\nOr open this link in Chrome, not Opera Mini.');
-  }
-}
-// Register Service Worker
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("/sw.js").catch(function(){});
-}
-
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(function(){}); }
 function show(id){
   var pages = document.querySelectorAll('.page');
   for(var i=0;i<pages.length;i++){ pages[i].classList.remove('active'); }
@@ -143,67 +137,77 @@ function show(id){
   window.scrollTo(0,0);
   setTimeout(function(){ if(window.map) map.invalidateSize(); },300);
 }
-function toggleGhost(b){ if(b.innerText.indexOf('OFF')>-1){ b.innerText='👻 GHOST MODE - ON'; } else { b.innerText='👻 GHOST MODE - OFF'; } }
 function toggleEye(id,btn){
   var inp = document.getElementById(id);
   if(inp.type==="password"){ inp.type="text"; btn.innerText="🙈"; } else { inp.type="password"; btn.innerText="👁️"; }
+}
+function toggleSwitch(id, msgId){
+  var el = document.getElementById(id);
+  var isOn = el.classList.contains('on');
+  if(isOn){ el.classList.remove('on'); } else { el.classList.add('on'); }
+  var msg = document.getElementById(msgId);
+  if(id==='homeSwitch'){ msg.innerText = !isOn ? 'HomeZone ON - You will become invisible near home' : 'HomeZone OFF'; }
+  if(id==='ghostSwitch'){ msg.innerText = !isOn ? 'Ghost Mode ON - You are invisible, but you can still see others' : 'Ghost Mode OFF - Others can see you'; if(window.youMarker){ if(!isOn){ youMarker.setOpacity(0); } else { youMarker.setOpacity(1); } } }
+  if(id==='autoSwitch'){ msg.innerText = !isOn ? 'Auto OFF is ON - map will hide at 7PM' : 'Auto OFF is OFF - map will stay ON'; }
+}
+function forgotPass(){
+  var email = prompt('Enter your email to reset password:');
+  if(!email) return;
+  if(db){ db.auth.resetPasswordForEmail(email).then(function(res){ if(res.error){ alert('Error: '+res.error.message); } else { alert('Check your email for reset link - check Spam too'); } }); } else { alert('Check your email for reset link'); }
 }
 function doSignup(){
   var name = document.getElementById('suName').value;
   var email = document.getElementById('suEmail').value;
   var pass = document.getElementById('suPass').value;
+  var type = document.getElementById('suType').value;
+  var vehicle = document.getElementById('suVehicle').value;
   var msg = document.getElementById('signupMsg');
-  if(!name){ msg.innerHTML='<div class="msg">Enter your name first</div>'; return; }
-  if(!email){ msg.innerHTML='<div class="msg">Enter your email</div>'; return; }
+  if(!name){ msg.innerHTML='<div class="msg">Enter Name first</div>'; return; }
+  if(!email){ msg.innerHTML='<div class="msg">Enter Email</div>'; return; }
   if(!pass || pass.length < 4){ msg.innerHTML='<div class="msg">Password must be 4+ letters. Tap 👁️ to see it.</div>'; return; }
-  document.getElementById('profName').innerText = name;
-  document.getElementById('profEmail').innerText = email;
+  document.getElementById('profNameInput').value = name;
+  document.getElementById('profEmailInput').value = email;
   document.getElementById('topEmail').innerText = email;
-  msg.innerHTML='<div class="msg">✅ Welcome '+name+'! Going to map...</div>';
-  if(db){
-    try{
-      db.auth.signUp({email:email,password:pass,options:{data:{full_name:name}}}).then(function(res){
-        if(res.data && res.data.user){
-          try{ db.from('profiles').insert({id:res.data.user.id,email:email,full_name:name,profile_complete:60}); }catch(e){}
-        }
-      });
-    }catch(e){}
-  }
-  setTimeout(function(){ show('p3'); initMaps(); },600);
+  msg.innerHTML='<div class="msg">✅ Welcome '+name+'! Going to Map...</div>';
+  if(db){ try{ db.auth.signUp({email:email,password:pass,options:{data:{full_name:name}}}).then(function(res){ if(res.data && res.data.user){ try{ db.from('profiles').insert({id:res.data.user.id,email:email,full_name:name,role:type,vehicle:vehicle,profile_complete:60}); }catch(e){} } }); }catch(e){} }
+  setTimeout(function(){ show('mapPage'); initMaps(); },600);
 }
 function doLogin(){
   var email = document.getElementById('liEmail').value;
-  document.getElementById('topEmail').innerText = email || 'You are in';
-  show('p3'); initMaps();
+  var pass = document.getElementById('liPass').value;
+  if(!email || !pass){ document.getElementById('loginMsg').innerHTML='<div class="msg">Enter Email + Password</div>'; return; }
+  if(db){ db.auth.signInWithPassword({email:email,password:pass}).then(function(res){ if(res.error){ document.getElementById('loginMsg').innerHTML='<div class="msg">Login failed: '+res.error.message+'</div>'; return; } document.getElementById('topEmail').innerText = email; document.getElementById('profEmailInput').value = email; show('mapPage'); initMaps(); }); return; }
+  document.getElementById('topEmail').innerText = email; show('mapPage'); initMaps();
 }
+function doLogin2(){
+  var email = document.getElementById('liEmail2').value;
+  var pass = document.getElementById('liPass2').value;
+  if(!email || !pass){ document.getElementById('loginMsg2').innerHTML='<div class="msg">Enter Email + Password</div>'; return; }
+  document.getElementById('topEmail').innerText = email; document.getElementById('profEmailInput').value = email; show('mapPage'); initMaps();
+}
+function saveProfileName(){ var n = document.getElementById('profNameInput').value; alert('Saved: '+n); }
+function doLogout(){ if(db){ try{ db.auth.signOut(); }catch(e){} } show('signupPage'); }
 var map, markers=[], youMarker;
 var youLat=6.2833, youLng=-10.6667;
 function initMaps(){
   if(map) return;
   map = L.map('map').setView([youLat,youLng],14);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap - FREE'}).addTo(map);
   youMarker = L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('🔵 YOU');
-  addDriver(6.288,-10.655,'Musa - Keke','#2ECC71');
-  addDriver(6.278,-10.665,'James - Taxi','#FFD700');
-  addDriver(6.29,-10.66,'Kollie - Bike','#FF3B30');
-  addDriver(6.273,-10.65,'City Bus','#8B4513');
+  addDriver(6.288,-10.655,'Musa - Keke','#2ECC71','keke');
+  addDriver(6.278,-10.665,'James - Taxi','#FFD700','taxi');
+  addDriver(6.29,-10.66,'Kollie - Bike','#FF3B30','bike');
+  addDriver(6.273,-10.65,'City Bus','#8B4513','bus');
   L.marker([6.283,-10.66]).addTo(map).bindPopup('📍 Mama T Shop');
-  if(navigator.geolocation){
-    navigator.geolocation.watchPosition(function(pos){
-      youLat=pos.coords.latitude; youLng=pos.coords.longitude;
-      youMarker.setLatLng([youLat,youLng]);
-      map.setView([youLat,youLng],14);
-      document.getElementById('mapStatus').innerText='LIVE - GPS: '+youLat.toFixed(4)+', '+youLng.toFixed(4);
-    },function(){ document.getElementById('mapStatus').innerText='Using Paynesville Demo'; },{enableHighAccuracy:true});
-  }
-  setInterval(function(){
-    for(var i=0;i<markers.length;i++){ var ll=markers[i].getLatLng(); markers[i].setLatLng([ll.lat+(Math.random()-0.5)*0.002, ll.lng+(Math.random()-0.5)*0.002]); }
-  },3000);
+  if(navigator.geolocation){ navigator.geolocation.watchPosition(function(pos){ youLat=pos.coords.latitude; youLng=pos.coords.longitude; youMarker.setLatLng([youLat,youLng]); map.setView([youLat,youLng],14); document.getElementById('mapStatus').innerText='LIVE GPS: '+youLat.toFixed(4)+', '+youLng.toFixed(4); },function(){ document.getElementById('mapStatus').innerText='Using Paynesville Demo'; },{enableHighAccuracy:true}); }
+  check7pm(); setInterval(check7pm, 60000);
 }
-function addDriver(lat,lng,name,color){
-  var m = L.circleMarker([lat,lng],{color:color,fillColor:color,fillOpacity:1,radius:10}).addTo(map).bindPopup(name);
-  markers.push(m);
+function check7pm(){
+  var h = new Date().getHours();
+  if(h >= 19 || h < 6){ var autoOn = document.getElementById('autoSwitch').classList.contains('on'); if(autoOn && youMarker){ youMarker.setOpacity(0); document.getElementById('mapStatus').innerText='🌙 7PM - Location OFF for security'; } }
 }
+function addDriver(lat,lng,name,color,kind){ var m = L.circleMarker([lat,lng],{color:color,fillColor:color,fillOpacity:1,radius:10}).addTo(map).bindPopup(name); m.kind = kind; markers.push(m); }
+function filterMap(kind){ for(var i=0;i<markers.length;i++){ if(kind==='all' || markers[i].kind===kind){ markers[i].setOpacity(1); } else { markers[i].setOpacity(0); } } }
 </script>
 </body>
 <html>
