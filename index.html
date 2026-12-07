@@ -25,6 +25,11 @@ input,select{width:100%;padding:13px;border:1.5px solid #E6E6E6;border-radius:14
 .login-link{text-align:center;font-size:13px;margin-top:12px;color:#666}.login-link b{color:#0E7A3D;cursor:pointer}
 .msg{padding:11px;border-radius:12px;font-size:12px;text-align:center;margin-top:10px;background:#FFF8E1;border:1px dashed #FFD700}
 .ok{background:#D4EDDA;border:1px solid #2ECC71}
+.err{background:#F8D7DA;border:1px solid #FF3B30}
+/* EYE FOR PASSWORD */
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:48px}
+.eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer;padding:6px}
 </style>
 </head>
 <body>
@@ -34,16 +39,16 @@ input,select{width:100%;padding:13px;border:1.5px solid #E6E6E6;border-radius:14
 <div class="card"><h3>Create Account</h3>
 <input id="suName" placeholder="Your Name - e.g. Jonathan">
 <input id="suEmail" placeholder="Email - you@gmail.com">
-<input id="suPass" type="password" placeholder="Password - min 6 letters">
+<div class="pass-wrap"><input id="suPass" type="password" placeholder="Password - min 6 letters"><button class="eye" onclick="toggleEye('suPass',this)">👁️</button></div>
 <select id="suRole"><option value="individual">Individual - Person</option><option value="driver">Driver</option></select>
 <select id="suVehicle"><option>None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option><option>Truck</option></select>
-<button class="btn btn-green" onclick="doSignup()">CREATE ACCOUNT →</button>
+<button class="btn btn-green" id="signupBtn" onclick="doSignup()">CREATE ACCOUNT →</button>
 <div id="signupMsg"></div>
 <div class="login-link">Already have an account? <b onclick="show('loginPage')">LOGIN</b></div>
 </div>
 <div class="card"><h3>Login</h3>
 <input id="liEmail" placeholder="Email - you@gmail.com">
-<input id="liPass" type="password" placeholder="Password">
+<div class="pass-wrap"><input id="liPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass',this)">👁️</button></div>
 <button class="btn btn-gold" onclick="doLogin()">LOGIN →</button>
 <div id="loginMsg"></div>
 </div>
@@ -53,7 +58,7 @@ input,select{width:100%;padding:13px;border:1.5px solid #E6E6E6;border-radius:14
 <div class="header"><h1>ANN<span>DRIVE</span></h1><p>Welcome back</p></div>
 <div class="card"><h3>Login</h3>
 <input id="liEmail2" placeholder="Email">
-<input id="liPass2" type="password" placeholder="Password">
+<div class="pass-wrap"><input id="liPass2" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass2',this)">👁️</button></div>
 <button class="btn btn-gold" onclick="doLogin2()">LOGIN →</button>
 <button class="btn btn-white" onclick="show('p1')">← BACK</button>
 <div id="loginMsg2"></div>
@@ -66,6 +71,7 @@ input,select{width:100%;padding:13px;border:1.5px solid #E6E6E6;border-radius:14
 <div class="code-row"><input id="c1" maxlength="1"><input id="c2" maxlength="1"><input id="c3" maxlength="1"><input id="c4" maxlength="1"><input id="c5" maxlength="1"><input id="c6" maxlength="1"></div>
 <button class="btn btn-green" onclick="doVerify()">CONFIRM EMAIL</button>
 <button class="btn btn-white" onclick="doResend()">RESEND CODE</button>
+<button class="btn btn-white" onclick="show('p3');initMaps()">SKIP FOR NOW - GO TO MAP →</button>
 <div id="verifyMsg"></div>
 </div></div>
 
@@ -116,62 +122,94 @@ const db = supabase.createClient(BACKEND_URL, BACKEND_KEY);
 let currentEmail = "";
 function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);setTimeout(()=>{if(map)map.invalidateSize();},300);}
 function toggleGhost(b){b.innerText=b.innerText.includes('OFF')?'👻 GHOST MODE - ON':'👻 GHOST MODE - OFF';}
+// EYE - SHOW / HIDE PASSWORD
+function toggleEye(inputId, btn){
+  const inp=document.getElementById(inputId);
+  if(inp.type==="password"){inp.type="text";btn.innerText="🙈";}
+  else{inp.type="password";btn.innerText="👁️";}
+}
 async function doSignup(){
-  const name=document.getElementById('suName').value;
-  const email=document.getElementById('suEmail').value;
+  const btn=document.getElementById('signupBtn');
+  const name=document.getElementById('suName').value.trim();
+  const email=document.getElementById('suEmail').value.trim();
   const pass=document.getElementById('suPass').value;
   const role=document.getElementById('suRole').value;
   const vehicle=document.getElementById('suVehicle').value;
   const msg=document.getElementById('signupMsg');
-  if(!email||!pass){msg.innerHTML='<div class="msg">Enter Email + Password</div>';return;}
-  msg.innerHTML='<div class="msg">Sending code to '+email+'... Wait...</div>';
+  if(!email||!pass){msg.innerHTML='<div class="msg err">Enter Email + Password</div>';return;}
+  if(pass.length<6){msg.innerHTML='<div class="msg err">Password must be 6+ letters. Yours is '+pass.length+'</div>';return;}
+  btn.innerText="SENDING... WAIT..."; btn.disabled=true;
+  msg.innerHTML='<div class="msg">Sending code to '+email+'... Wait 10 sec...</div>';
   currentEmail=email;
-  const {data,error}=await db.auth.signUp({email:email,password:pass,options:{data:{full_name:name,[STRIPPED]
-  if(error){msg.innerHTML='<div class="msg">Error: '+error.message+'</div>';return;}
-  const {error:otpErr}=await db.auth.signInWithOtp({email:email});
-  if(otpErr){msg.innerHTML='<div class="msg">Account created. OTP Error: '+otpErr.message+'</div>';}
-  else{msg.innerHTML='<div class="msg ok">✅ Code sent! Check Gmail + Spam</div>';}
-  document.getElementById('showEmailText').innerText='Code sent to: '+email;
-  document.getElementById('profName').innerText=name;
-  document.getElementById('profEmail').innerText=email;
-  document.getElementById('topEmail').innerText=email;
-  setTimeout(()=>show('p2'),1000);
+  try{
+    const {data,error}=await db.auth.signUp({email:email,password:pass,options:{data:{full_name:name,[STRIPPED]
+    console.log("SIGNUP RESULT",data,error);
+    if(error){
+      // If user already exists, tell him to LOGIN, don't get stuck
+      if(error.message.toLowerCase().includes("already") || error.message.toLowerCase().includes("registered")){
+        msg.innerHTML='<div class="msg err">This email already has an account. Tap LOGIN below. Use same password.</div>';
+        btn.innerText="CREATE ACCOUNT →"; btn.disabled=false; return;
+      }
+      msg.innerHTML='<div class="msg err">Error: '+error.message+'<br><br>Tap SKIP on next page to go to Map, or try LOGIN.</div>';
+      btn.innerText="CREATE ACCOUNT →"; btn.disabled=false;
+      // Don't get stuck - still go to verify page so user can try code
+      document.getElementById('showEmailText').innerText='Tried to send to: '+email;
+      document.getElementById('profName').innerText=name;
+      document.getElementById('profEmail').innerText=email;
+      setTimeout(()=>show('p2'),800);
+      return;
+    }
+    // Success - try OTP
+    const {error:otpErr}=await db.auth.signInWithOtp({email:email});
+    if(otpErr){msg.innerHTML='<div class="msg">Account created! But OTP Error: '+otpErr.message+'<br>Tap to go to verify page anyway.</div>';}
+    else{msg.innerHTML='<div class="msg ok">✅ Code sent! Check Gmail + Spam</div>';}
+    document.getElementById('showEmailText').innerText='Code sent to: '+email;
+    document.getElementById('profName').innerText=name;
+    document.getElementById('profEmail').innerText=email;
+    document.getElementById('topEmail').innerText=email;
+    btn.innerText="CREATE ACCOUNT →"; btn.disabled=false;
+    setTimeout(()=>show('p2'),1000);
+  }catch(e){
+    msg.innerHTML='<div class="msg err">Network Error: '+e.message+' - Check internet, try again.</div>';
+    btn.innerText="CREATE ACCOUNT →"; btn.disabled=false;
+  }
 }
 async function doVerify(){
   const code=document.getElementById('c1').value+document.getElementById('c2').value+document.getElementById('c3').value+document.getElementById('c4').value+document.getElementById('c5').value+document.getElementById('c6').value;
   const msg=document.getElementById('verifyMsg');
-  if(code.length!==6){msg.innerHTML='<div class="msg">Enter 6 digits</div>';return;}
+  if(code.length!==6){msg.innerHTML='<div class="msg err">Enter 6 digits</div>';return;}
+  msg.innerHTML='<div class="msg">Checking code...</div>';
   const {data,error}=await db.auth.verifyOtp({email:currentEmail,token:code,type:'email'});
-  if(error){msg.innerHTML='<div class="msg">Wrong code: '+error.message+'</div>';return;}
+  if(error){msg.innerHTML='<div class="msg err">Wrong code: '+error.message+'<br>Tap SKIP to go to Map for now.</div>';return;}
   alert('✅ Verified!');
   show('p3');initMaps();
 }
 async function doResend(){
   const {error}=await db.auth.signInWithOtp({email:currentEmail});
-  if(error) alert('Error: '+error.message); else alert('Code resent to '+currentEmail);
+  if(error) alert('Error: '+error.message); else alert('Code resent to '+currentEmail+' - Check Spam too');
 }
 async function doLogin(){
-  const email=document.getElementById('liEmail').value;
+  const email=document.getElementById('liEmail').value.trim();
   const pass=document.getElementById('liPass').value;
   const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
-  if(error){document.getElementById('loginMsg').innerHTML='<div class="msg">Error: '+error.message+'</div>';return;}
+  if(error){document.getElementById('loginMsg').innerHTML='<div class="msg err">Login Error: '+error.message+'</div>';return;}
   document.getElementById('profEmail').innerText=email;document.getElementById('topEmail').innerText=email;
   show('p3');initMaps();
 }
 async function doLogin2(){
-  const email=document.getElementById('liEmail2').value;
+  const email=document.getElementById('liEmail2').value.trim();
   const pass=document.getElementById('liPass2').value;
   const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
-  if(error){document.getElementById('loginMsg2').innerHTML='<div class="msg">Error: '+error.message+'</div>';return;}
+  if(error){document.getElementById('loginMsg2').innerHTML='<div class="msg err">Login Error: '+error.message+'</div>';return;}
   show('p3');initMaps();
 }
 async function saveProfile(){
   const msg=document.getElementById('profileMsg');
   const {data:{user}}=await db.auth.getUser();
-  if(!user){msg.innerHTML='<div class="msg">Login first</div>';return;}
+  if(!user){msg.innerHTML='<div class="msg err">Login first</div>';return;}
   const {error}=await db.from('profiles').upsert({id:user.id,email:user.email,full_name:document.getElementById('profName').innerText,id_number:document.getElementById('kycId').value,license_number:document.getElementById('kycLicense').value,plate_number:document.getElementById('kycPlate').value,profile_complete:100});
-  if(error){msg.innerHTML='<div class="msg">Error: '+error.message+'</div>';return;}
-  document.getElementById('pct').innerText='100%';msg.innerHTML='<div class="msg ok">✅ Saved to Backend - 100%</div>';
+  if(error){msg.innerHTML='<div class="msg err">Error: '+error.message+'</div>';return;}
+  document.getElementById('pct').innerText='100%';msg.innerHTML='<div class="msg ok">✅ Saved - 100%</div>';
 }
 async function doLogout(){await db.auth.signOut();show('p1');}
 let map,markers=[],youMarker;let youLat=6.2833,youLng=-10.6667;
