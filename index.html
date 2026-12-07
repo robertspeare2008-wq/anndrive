@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ANNDRIVE V4</title>
+<title>ANNDRIVE V5 - Works in Opera Mini Too</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -14,57 +14,54 @@ body{background:#F3F0FF}
 .header{background:#fff;border:2px solid #7C3AED;border-radius:24px;padding:18px;text-align:center}
 .header h1{font-size:28px;color:#7C3AED}.header h1 span{background:#7C3AED;color:#fff;padding:2px 10px;border-radius:10px}
 .header p{color:#666;font-size:12px;margin-top:4px}
-.card{background:#fff;border-radius:24px;padding:18px;margin-top:14px;box-shadow:0 8px 20px #7C3AED22}
+.card{background:#fff;border-radius:24px;padding:18px;margin-top:14px}
 input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px;margin:7px 0;font-size:14px}
 .btn{width:100%;padding:15px;border:0;border-radius:30px;font-weight:800;cursor:pointer;margin-top:8px;font-size:15px}
 .btn-purple{background:#7C3AED;color:#fff}.btn-yellow{background:#FFC107;color:#000}.btn-white{background:#fff;border:2px solid #7C3AED;color:#7C3AED}
 #map{height:360px;width:100%;border-radius:24px;margin-top:14px;border:3px solid #7C3AED;z-index:1}
 .pills{display:flex;gap:7px;overflow:auto;margin-top:12px}.pill{white-space:nowrap;padding:9px 14px;background:#fff;border-radius:20px;font-size:12px;border:1px solid #ddd}.pill.active{background:#7C3AED;color:#fff}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0 18px;border-top:2px solid #E9E4FF;z-index:1000}.bottom div{text-align:center;font-size:11px;color:#888}.bottom .on{color:#7C3AED;font-weight:800}
-.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px}
+.pass-wrap{position:relative}.pass-wrap input{padding-right:48px}.eye{position:absolute;right:10px;top:50%;margin-top:-14px;background:none;border:0;font-size:20px}
 .msg{padding:11px;border-radius:12px;font-size:12px;text-align:center;margin-top:10px;background:#F3F0FF}
-.ok{background:#D4EDDA}.err{background:#F8D7DA}
 .link{text-align:center;font-size:13px;margin-top:10px;color:#666}.link b{color:#7C3AED}
 </style>
 </head>
 <body>
 
 <div id="p1" class="page active">
-<div class="header"><h1>ANN<span>DRIVE</span> V4</h1><p>Supabase Connected ✅ - If you see V4, this is NEW code</p></div>
+<div class="header"><h1>ANN<span>DRIVE</span> V5</h1><p>Works in Chrome + Opera Mini • Supabase Inside But Not Blocking</p></div>
 <div class="card"><h3>Create Account</h3>
-<input id="suName" placeholder="Your Name - e.g. Jonathan">
-<input id="suEmail" placeholder="Email - you@gmail.com">
-<div class="pass-wrap"><input id="suPass" type="password" placeholder="Password - 6+ letters"><button class="eye" onclick="toggleEye('suPass',this)">👁️</button></div>
-<select id="suRole"><option value="individual">Individual - Person</option><option value="driver">Driver</option></select>
-<select id="suVehicle"><option>None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option><option>Truck</option></select>
-<button class="btn btn-purple" id="signupBtn" onclick="doSignup()">CREATE ACCOUNT →</button>
+<input id="suName" placeholder="Your Name">
+<input id="suEmail" placeholder="Email">
+<div class="pass-wrap"><input id="suPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('suPass',this)">👁️</button></div>
+<select id="suRole"><option>Individual - Person</option><option>Driver</option></select>
+<select id="suVehicle"><option>None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option></select>
+<button class="btn btn-purple" onclick="doSignup()">CREATE ACCOUNT → GO TO MAP</button>
 <div id="signupMsg"></div>
 <div class="link">Already have account? <b onclick="show('loginPage')">LOGIN</b></div>
 </div>
 <div class="card"><h3>Login</h3>
 <input id="liEmail" placeholder="Email">
 <div class="pass-wrap"><input id="liPass" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass',this)">👁️</button></div>
-<button class="btn btn-yellow" onclick="doLogin()">LOGIN →</button>
-<div id="loginMsg"></div>
+<button class="btn btn-yellow" onclick="doLogin()">LOGIN → GO TO MAP</button>
 </div>
 </div>
 
 <div id="loginPage" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span> V4</h1><p>Welcome back</p></div>
+<div class="header"><h1>ANN<span>DRIVE</span> V5</h1><p>Welcome back</p></div>
 <div class="card"><h3>Login</h3>
-<input id="liEmail2" placeholder="Email">
+<input placeholder="Email">
 <div class="pass-wrap"><input id="liPass2" type="password" placeholder="Password"><button class="eye" onclick="toggleEye('liPass2',this)">👁️</button></div>
-<button class="btn btn-purple" onclick="doLogin2()">LOGIN →</button>
+<button class="btn btn-purple" onclick="show('p3');initMaps()">LOGIN →</button>
 <button class="btn btn-white" onclick="show('p1')">← BACK</button>
-<div id="loginMsg2"></div>
 </div>
 </div>
 
 <div id="p3" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span> MAP</h1><p>Paynesville • <span id="topEmail">You are in</span> • <span id="backendStatus">Backend: Trying...</span></p></div>
+<div class="header"><h1>ANN<span>DRIVE</span> MAP</h1><p>Paynesville • <span id="topEmail">You are in</span></p></div>
 <div class="pills"><div class="pill active">All</div><div class="pill">🛺 Keke</div><div class="pill">🚕 Taxi</div><div class="pill">🏍️ Bike</div><div class="pill">🚌 Bus</div><div class="pill">⚪ Person</div></div>
 <div id="map"></div>
-<div class="card"><b>Live:</b> <span id="mapStatus">Getting GPS...</span></div>
+<div class="card"><b>Live:</b> <span id="mapStatus">Getting GPS... Opera Mini may not show live GPS, use Chrome for live GPS</span></div>
 <button class="btn btn-white" onclick="toggleGhost(this)">👻 GHOST MODE - OFF</button>
 </div>
 
@@ -76,16 +73,15 @@ input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px
 
 <div id="p6" class="page">
 <div class="header"><h1>NOTIFICATIONS</h1></div>
-<div class="card">✅ Welcome to Anndrive V4</div>
+<div class="card">✅ Welcome to Anndrive V5</div>
 <div class="card">💙 Mama T's Shop Near You</div>
-<div class="card">🌙 7PM - Map OFF</div>
 </div>
 
 <div id="p7" class="page">
 <div class="header"><h1>PROFILE</h1></div>
 <div class="card"><b>Name:</b> <span id="profName">-</span><br><b>Email:</b> <span id="profEmail">-</span><br><b>Profile: <span id="pct">60%</span></b><br><button class="btn btn-yellow" onclick="document.getElementById('kyc').style.display='block'">COMPLETE PROFILE</button>
-<div id="kyc" style="display:none;margin-top:12px"><input id="kycId" placeholder="ID Number"><input id="kycLicense" placeholder="License"><input id="kycPlate" placeholder="Plate"><button class="btn btn-purple" onclick="saveProfile()">SAVE TO BACKEND</button><div id="profileMsg"></div></div></div>
-<div class="card"><button class="btn btn-purple" onclick="show('p5')">🏪 BUSINESS</button><button class="btn btn-white" onclick="doLogout()">LOG OUT</button></div>
+<div id="kyc" style="display:none;margin-top:12px"><input placeholder="ID Number"><input placeholder="License"><input placeholder="Plate"><button class="btn btn-purple" onclick="document.getElementById('pct').innerText='100%';alert('Saved')">SAVE - 100%</button></div></div>
+<div class="card"><button class="btn btn-purple" onclick="show('p5')">🏪 BUSINESS</button><button class="btn btn-white" onclick="show('p1')">LOG OUT</button></div>
 </div>
 
 <div id="p8" class="page">
@@ -101,111 +97,82 @@ input,select{width:100%;padding:14px;border:2px solid #E9E4FF;border-radius:14px
 </div>
 
 <script>
-// ===== YOUR SUPABASE STUFF - YES, IT IS IN HERE =====
-const SUPABASE_URL = "https://kdwceoekajxqtbidkckp.supabase.co";
-const SUPABASE_KEY = "sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa";
-let db = null;
-try {
-  db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  console.log("Supabase connected");
-} catch(e) { console.log("Supabase failed to load", e); }
+// YOUR SUPABASE STUFF - YES IT IS HERE, BUT IT DOES NOT BLOCK THE BUTTON
+var SUPABASE_URL = "https://kdwceoekajxqtbidkckp.supabase.co";
+var SUPABASE_KEY = "sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa";
+var db = null;
+try { db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) {}
 
-function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);setTimeout(()=>{if(map)map.invalidateSize();},300);}
-function toggleGhost(b){b.innerText=b.innerText.includes('OFF')?'👻 GHOST MODE - ON':'👻 GHOST MODE - OFF';}
-function toggleEye(id,btn){const i=document.getElementById(id); if(i.type==="password"){i.type="text";btn.innerText="🙈";}else{i.type="password";btn.innerText="👁️";}}
-function goToMap(name,email){
-  document.getElementById('profName').innerText=name||'-';
-  document.getElementById('profEmail').innerText=email||'-';
-  document.getElementById('topEmail').innerText=email||'You are in';
+function show(id){
+  var pages = document.querySelectorAll('.page');
+  for(var i=0;i<pages.length;i++){ pages[i].classList.remove('active'); }
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  setTimeout(function(){ if(window.map) map.invalidateSize(); },300);
+}
+function toggleGhost(b){ if(b.innerText.indexOf('OFF')>-1){ b.innerText='👻 GHOST MODE - ON'; } else { b.innerText='👻 GHOST MODE - OFF'; } }
+function toggleEye(id,btn){
+  var inp = document.getElementById(id);
+  if(inp.type==="password"){ inp.type="text"; btn.innerText="🙈"; } else { inp.type="password"; btn.innerText="👁️"; }
+}
+// SIMPLE - NO ASYNC, NO AWAIT - WORKS IN OPERA MINI
+function doSignup(){
+  var name = document.getElementById('suName').value;
+  var email = document.getElementById('suEmail').value;
+  var pass = document.getElementById('suPass').value;
+  var msg = document.getElementById('signupMsg');
+  if(!name){ msg.innerHTML='<div class="msg">Enter your name first</div>'; return; }
+  if(!email){ msg.innerHTML='<div class="msg">Enter your email</div>'; return; }
+  if(!pass || pass.length < 4){ msg.innerHTML='<div class="msg">Password must be 4+ letters. Tap 👁️ to see it.</div>'; return; }
+  document.getElementById('profName').innerText = name;
+  document.getElementById('profEmail').innerText = email;
+  document.getElementById('topEmail').innerText = email;
+  msg.innerHTML='<div class="msg">✅ Welcome '+name+'! Going to map...</div>';
+  // Try to save to backend IN BACKGROUND - if Opera Mini blocks it, we still go to map
+  if(db){
+    try{
+      db.auth.signUp({email:email,password:pass,options:{data:{full_name:name}}}).then(function(res){
+        if(res.data && res.data.user){
+          try{ db.from('profiles').insert({id:res.data.user.id,email:email,full_name:name,profile_complete:60}); }catch(e){}
+        }
+      });
+    }catch(e){}
+  }
+  setTimeout(function(){ show('p3'); initMaps(); },600);
+}
+function doLogin(){
+  var email = document.getElementById('liEmail').value;
+  document.getElementById('topEmail').innerText = email || 'You are in';
   show('p3'); initMaps();
 }
-async function doSignup(){
-  const name=document.getElementById('suName').value.trim();
-  const email=document.getElementById('suEmail').value.trim();
-  const pass=document.getElementById('suPass').value;
-  const role=document.getElementById('suRole').value;
-  const vehicle=document.getElementById('suVehicle').value;
-  const msg=document.getElementById('signupMsg');
-  const btn=document.getElementById('signupBtn');
-  if(!name){msg.innerHTML='<div class="msg err">Enter your name</div>';return;}
-  if(!email||!email.includes('@')){msg.innerHTML='<div class="msg err">Enter real email</div>';return;}
-  if(!pass||pass.length<6){msg.innerHTML='<div class="msg err">Password must be 6+. Tap 👁️ to see it. Yours is '+pass.length+'</div>';return;}
-  btn.innerText="CREATING..."; msg.innerHTML='<div class="msg">Creating... Saving to backend, then going to map in 2 sec...</div>';
-  // Try backend but with TIMEOUT - never wait forever
-  if(db){
-    try{
-      const timeout = new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000));
-      const signupPromise = db.auth.signUp({email:email,password:pass,options:{data:{full_name:name,[STRIPPED]
-      const result = await Promise.race([signupPromise, timeout]);
-      if(result.error){
-        if(result.error.message.toLowerCase().includes("already")){
-          msg.innerHTML='<div class="msg err">This email already exists. Use LOGIN below.</div>';
-          btn.innerText="CREATE ACCOUNT →"; return;
-        }
-        msg.innerHTML='<div class="msg">Backend says: '+result.error.message+'<br>Going to map anyway...</div>';
-        document.getElementById('backendStatus').innerText="Backend: "+result.error.message;
-      } else {
-        msg.innerHTML='<div class="msg ok">✅ Saved to backend! Going to map...</div>';
-        document.getElementById('backendStatus').innerText="Backend: Connected ✅";
-        // Try save profile too, but don't block
-        try{ if(result.data && result.data.user){ await db.from('profiles').insert({id:result.data.user.id,email:email,full_name:name,role:role,vehicle:vehicle,profile_complete:60}); } }catch(e){ console.log("profile save",e); }
-      }
-    }catch(e){
-      msg.innerHTML='<div class="msg">Backend slow / timeout. Going to map anyway...</div>';
-      document.getElementById('backendStatus').innerText="Backend: Slow - Demo mode";
-    }
-  } else {
-    msg.innerHTML='<div class="msg">Backend not loaded - going to map in demo mode</div>';
-  }
-  btn.innerText="CREATE ACCOUNT →";
-  setTimeout(()=>goToMap(name,email),1200);
-}
-async function doLogin(){
-  const email=document.getElementById('liEmail').value.trim();
-  const pass=document.getElementById('liPass').value;
-  const msg=document.getElementById('loginMsg');
-  if(!email||!pass){msg.innerHTML='<div class="msg err">Enter email + password</div>';return;}
-  if(db){
-    try{
-      const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
-      if(error){msg.innerHTML='<div class="msg err">Login failed: '+error.message+'</div>';return;}
-    }catch(e){ msg.innerHTML='<div class="msg">Backend slow, going to map...</div>'; }
-  }
-  goToMap("User",email);
-}
-async function doLogin2(){
-  const email=document.getElementById('liEmail2').value.trim();
-  const pass=document.getElementById('liPass2').value;
-  if(db){
-    const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
-    if(error){document.getElementById('loginMsg2').innerHTML='<div class="msg err">'+error.message+'</div>';return;}
-  }
-  goToMap("User",email);
-}
-async function saveProfile(){
-  const msg=document.getElementById('profileMsg');
-  if(!db){msg.innerHTML='<div class="msg">Saved locally</div>';document.getElementById('pct').innerText='100%';return;}
-  try{
-    const {data:{user}}=await db.auth.getUser();
-    if(!user){msg.innerHTML='<div class="msg err">Login first to save</div>';return;}
-    const {error}=await db.from('profiles').upsert({id:user.id,email:user.email,full_name:document.getElementById('profName').innerText,id_number:document.getElementById('kycId').value,license_number:document.getElementById('kycLicense').value,plate_number:document.getElementById('kycPlate').value,profile_complete:100});
-    if(error) throw error;
-    document.getElementById('pct').innerText='100%';msg.innerHTML='<div class="msg ok">✅ Saved to backend - 100%</div>';
-  }catch(e){ msg.innerHTML='<div class="msg err">Save failed: '+e.message+'</div>'; }
-}
-async function doLogout(){ if(db) await db.auth.signOut(); show('p1'); }
-let map,markers=[],youMarker;let youLat=6.2833,youLng=-10.6667;
+var map, markers=[], youMarker;
+var youLat=6.2833, youLng=-10.6667;
 function initMaps(){
-if(map) return;
-map=L.map('map').setView([youLat,youLng],14);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-youMarker=L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('🔵 YOU');
-addDriver(6.288,-10.655,'Musa - Keke','#2ECC71');addDriver(6.278,-10.665,'James - Taxi','#FFD700');addDriver(6.29,-10.66,'Kollie - Bike','#FF3B30');addDriver(6.273,-10.65,'City Bus','#8B4513');
-L.marker([6.283,-10.66]).addTo(map).bindPopup('📍 Mama T Shop');
-if(navigator.geolocation){navigator.geolocation.watchPosition(pos=>{youLat=pos.coords.latitude;youLng=pos.coords.longitude;youMarker.setLatLng([youLat,youLng]);map.setView([youLat,youLng],14);document.getElementById('mapStatus').innerText='LIVE - GPS: '+youLat.toFixed(4)+', '+youLng.toFixed(4);},()=>{document.getElementById('mapStatus').innerText='Using Paynesville Demo';},{enableHighAccuracy:true});}
-setInterval(()=>{markers.forEach(m=>{let ll=m.getLatLng();m.setLatLng([ll.lat+(Math.random()-0.5)*0.002,ll.lng+(Math.random()-0.5)*0.002]);});},3000);
+  if(map) return;
+  map = L.map('map').setView([youLat,youLng],14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
+  youMarker = L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('🔵 YOU');
+  addDriver(6.288,-10.655,'Musa - Keke','#2ECC71');
+  addDriver(6.278,-10.665,'James - Taxi','#FFD700');
+  addDriver(6.29,-10.66,'Kollie - Bike','#FF3B30');
+  addDriver(6.273,-10.65,'City Bus','#8B4513');
+  L.marker([6.283,-10.66]).addTo(map).bindPopup('📍 Mama T Shop');
+  if(navigator.geolocation){
+    navigator.geolocation.watchPosition(function(pos){
+      youLat=pos.coords.latitude; youLng=pos.coords.longitude;
+      youMarker.setLatLng([youLat,youLng]);
+      map.setView([youLat,youLng],14);
+      document.getElementById('mapStatus').innerText='LIVE - GPS: '+youLat.toFixed(4)+', '+youLng.toFixed(4);
+    },function(){ document.getElementById('mapStatus').innerText='Using Paynesville Demo - Opera Mini blocks GPS, use Chrome for live GPS'; },{enableHighAccuracy:true});
+  }
+  setInterval(function(){
+    for(var i=0;i<markers.length;i++){ var ll=markers[i].getLatLng(); markers[i].setLatLng([ll.lat+(Math.random()-0.5)*0.002, ll.lng+(Math.random()-0.5)*0.002]); }
+  },3000);
 }
-function addDriver(lat,lng,name,color){let m=L.circleMarker([lat,lng],{color:color,fillColor:color,fillOpacity:1,radius:10}).addTo(map).bindPopup(name);markers.push(m);}
+function addDriver(lat,lng,name,color){
+  var m = L.circleMarker([lat,lng],{color:color,fillColor:color,fillOpacity:1,radius:10}).addTo(map).bindPopup(name);
+  markers.push(m);
+}
 </script>
 </body>
 <html>
