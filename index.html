@@ -6,6 +6,7 @@
 <title>ANNDRIVE - Liberia</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:#F6F8F5;color:#1a1a1a}
@@ -14,154 +15,177 @@ body{background:#F6F8F5;color:#1a1a1a}
 .header h1{font-size:30px;font-weight:900}.header h1 span{color:#fff;background:#000;padding:2px 10px;border-radius:12px;font-size:18px}
 .header p{font-size:12px;opacity:.9;margin-top:4px}
 .card{background:#fff;border-radius:22px;padding:18px;margin-top:14px;box-shadow:0 4px 14px #0001;border:1px solid #eee}
-input,select{width:100%;padding:13px;border:1.5px solid #E6E6E6;border-radius:14px;margin:7px 0;font-size:14px;background:#FAFAFA;outline:none}
+input,select{width:100%;padding:13px;border:1.5px solid #E6E6E6;border-radius:14px;margin:7px 0;font-size:14px;background:#FAFAFA}
 .btn{width:100%;padding:14px;border:0;border-radius:26px;font-weight:800;cursor:pointer;margin-top:8px;font-size:15px}
 .btn-green{background:#0E7A3D;color:#fff}.btn-gold{background:#FFD700;color:#000}.btn-white{background:#fff;border:2px solid #0E7A3D;color:#0E7A3D}
-#map{height:340px;width:100%;border-radius:22px;margin-top:14px;border:3px solid #fff;box-shadow:0 4px 16px #0002;z-index:1}
-#map2{height:220px;width:100%;border-radius:22px;margin-top:14px;border:3px solid #FFD700;z-index:1}
+#map{height:360px;width:100%;border-radius:22px;margin-top:14px;border:3px solid #fff;box-shadow:0 4px 16px #0002;z-index:1}
 .pills{display:flex;gap:7px;overflow:auto;margin-top:12px}.pill{white-space:nowrap;padding:9px 14px;background:#fff;border-radius:22px;font-size:12px;font-weight:600;border:1px solid #eee}.pill.active{background:#0E7A3D;color:#fff}
-.notice{background:#FFF8E1;border:1px dashed #FFD700;padding:11px;border-radius:14px;font-size:12px;text-align:center;margin-top:10px}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:12px 0 18px;border-top:1px solid #eee;z-index:1000}.bottom div{text-align:center;font-size:11px;color:#999}.bottom .on{color:#0E7A3D;font-weight:800}
 .code-row{display:flex;gap:8px;justify-content:center}.code-row input{width:46px;text-align:center;font-size:20px;font-weight:800}
-.login-link{text-align:center;font-size:13px;margin-top:12px;color:#666}
-.login-link b{color:#0E7A3D;cursor:pointer}
+.login-link{text-align:center;font-size:13px;margin-top:12px;color:#666}.login-link b{color:#0E7A3D;cursor:pointer}
+.msg{padding:11px;border-radius:12px;font-size:12px;text-align:center;margin-top:10px;background:#FFF8E1;border:1px dashed #FFD700}
+.ok{background:#D4EDDA;border:1px solid #2ECC71}
 </style>
 </head>
 <body>
 
-<!-- PAGE 1 SIGNUP + LOGIN UNDER IT -->
 <div id="p1" class="page active">
 <div class="header"><h1>ANN<span>DRIVE</span></h1><p>Liberia • See who is coming towards you • Paynesville</p></div>
-
 <div class="card"><h3>Create Account</h3>
-<input placeholder="Your Name - e.g. Jonathan">
-<input placeholder="Email - you@gmail.com">
-<input type="password" placeholder="Password">
-<select><option>Individual - Person</option><option>Driver</option></select>
-<select><option>Prefer: None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option><option>Truck</option></select>
-<button class="btn btn-green" onclick="show('p2')">CREATE ACCOUNT →</button>
+<input id="suName" placeholder="Your Name - e.g. Jonathan">
+<input id="suEmail" placeholder="Email - you@gmail.com">
+<input id="suPass" type="password" placeholder="Password - min 6 letters">
+<select id="suRole"><option value="individual">Individual - Person</option><option value="driver">Driver</option></select>
+<select id="suVehicle"><option>None</option><option>Keke</option><option>Taxi</option><option>Bus</option><option>Bike</option><option>Truck</option></select>
+<button class="btn btn-green" onclick="doSignup()">CREATE ACCOUNT →</button>
+<div id="signupMsg"></div>
 <div class="login-link">Already have an account? <b onclick="show('loginPage')">LOGIN</b></div>
 </div>
-
-<!-- LOGIN CARD - UNDER CREATE ACCOUNT, NO COLORS -->
 <div class="card"><h3>Login</h3>
-<input placeholder="Email - you@gmail.com">
-<input type="password" placeholder="Password">
-<button class="btn btn-gold" onclick="show('p3');initMaps()">LOGIN →</button>
-<div class="login-link">Don't have an account? <b onclick="show('p1')">Create Account</b></div>
+<input id="liEmail" placeholder="Email - you@gmail.com">
+<input id="liPass" type="password" placeholder="Password">
+<button class="btn btn-gold" onclick="doLogin()">LOGIN →</button>
+<div id="loginMsg"></div>
 </div>
 </div>
 
-<!-- LOGIN PAGE TOO -->
 <div id="loginPage" class="page">
 <div class="header"><h1>ANN<span>DRIVE</span></h1><p>Welcome back</p></div>
 <div class="card"><h3>Login</h3>
-<input placeholder="Email - you@gmail.com">
-<input type="password" placeholder="Password">
-<button class="btn btn-gold" onclick="show('p3');initMaps()">LOGIN →</button>
-<button class="btn btn-white" onclick="show('p1')">← BACK TO CREATE ACCOUNT</button>
+<input id="liEmail2" placeholder="Email">
+<input id="liPass2" type="password" placeholder="Password">
+<button class="btn btn-gold" onclick="doLogin2()">LOGIN →</button>
+<button class="btn btn-white" onclick="show('p1')">← BACK</button>
+<div id="loginMsg2"></div>
 </div>
 </div>
 
-<!-- PAGE 2 CONFIRM -->
 <div id="p2" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span></h1><p>Confirm your email</p></div>
-<div class="card"><h3>Enter Code From Your Email</h3>
-<div class="code-row"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"><input maxlength="1"></div>
-<button class="btn btn-green" onclick="show('p3');initMaps()">CONFIRM AND GO TO MAP →</button>
-<button class="btn btn-white" onclick="alert('Code resent')">RESEND CODE</button>
+<div class="header"><h1>ANN<span>DRIVE</span></h1><p>Check your Gmail</p></div>
+<div class="card"><h3>Enter 6-Digit Code</h3><p id="showEmailText" style="font-size:13px;color:#666">Check Gmail + Spam</p>
+<div class="code-row"><input id="c1" maxlength="1"><input id="c2" maxlength="1"><input id="c3" maxlength="1"><input id="c4" maxlength="1"><input id="c5" maxlength="1"><input id="c6" maxlength="1"></div>
+<button class="btn btn-green" onclick="doVerify()">CONFIRM EMAIL</button>
+<button class="btn btn-white" onclick="doResend()">RESEND CODE</button>
+<div id="verifyMsg"></div>
 </div></div>
 
-<!-- PAGE 3 HOMEPAGE + MAP -->
 <div id="p3" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span></h1><p>Paynesville • ● YOU - BLUE DOT • Map OFF 7PM - 6AM</p></div>
+<div class="header"><h1>ANN<span>DRIVE</span></h1><p>Paynesville • <span id="topEmail">Verified</span></p></div>
 <div class="pills"><div class="pill active">All</div><div class="pill">🛺 Keke</div><div class="pill">🚕 Taxi</div><div class="pill">🏍️ Bike</div><div class="pill">🚌 Bus</div><div class="pill">⚪ Person</div><div class="pill">📍 Business</div></div>
 <div id="map"></div>
-<div class="card"><b>Live Status:</b> <span id="mapStatus">Getting your GPS...</span><br><span style="font-size:12px;color:#666">Map shows only your area. Home zone hidden.</span></div>
-<button class="btn btn-gold" onclick="show('p4')">👋 WAVE</button>
+<div class="card"><b>Live Status:</b> <span id="mapStatus">Getting GPS...</span></div>
 <button class="btn btn-white" onclick="toggleGhost(this)">👻 GHOST MODE - OFF</button>
 </div>
 
-<!-- PAGE 4 WAVE -->
-<div id="p4" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span> - WAVE</h1><p>Only 1 driver accepts. Others cancel.</p></div>
-<div class="card"><h3>What do you want?</h3>
-<select><option>Keke - Normal Keke</option><option>Keke - Keke for Market</option><option>Car / Taxi - Normal Taxi</option><option>Car / Taxi - Private Car</option><option>Bus - Small Bus</option><option>Bike - Normal Bike</option><option>Truck - Small Truck for Goods</option><option>Person - Friend / Family</option></select>
-<button class="btn btn-green" onclick="doWave()">SEND WAVE</button>
-<div id="map2"></div>
-<div id="waveResult" style="display:none" class="notice"><b>✅ Musa Accepted! He is coming - 2 mins</b><br>Yellow line: Musa → You</div>
-</div>
-<button class="btn btn-white" onclick="show('p3')">← BACK TO MAP</button>
-</div>
-
-<!-- PAGE 5 BUSINESS -->
 <div id="p5" class="page">
-<div class="header"><h1>ANN<span>DRIVE</span> FOR BUSINESS</h1><p>Be seen on the map</p></div>
-<div class="card"><input placeholder="Business Name - Mama T's Shop"><select><option>Shop</option><option>Restaurant</option><option>School</option><option>Market</option><option>Clinic</option><option>Church</option><option>Other</option></select><input placeholder="Offer - Optional"><button class="btn btn-green" onclick="alert('Pin your shop on map')">📍 PIN YOUR BUSINESS ON MAP</button><button class="btn btn-gold" onclick="alert('Business saved')">SAVE BUSINESS</button></div>
+<div class="header"><h1>ANN<span>DRIVE</span> FOR BUSINESS</h1><p>Be seen on map</p></div>
+<div class="card"><input placeholder="Business Name"><select><option>Shop</option><option>Restaurant</option><option>School</option><option>Market</option><option>Clinic</option><option>Church</option></select><button class="btn btn-green" onclick="alert('Pin your shop')">📍 PIN BUSINESS</button><button class="btn btn-gold" onclick="alert('Business saved')">SAVE BUSINESS</button></div>
 <button class="btn btn-white" onclick="show('p7')">← BACK TO PROFILE</button>
 </div>
 
-<!-- PAGE 6 NOTIFICATIONS -->
 <div id="p6" class="page">
-<div class="header"><h1>NOTIFICATIONS</h1><p>Newest on top</p></div>
-<div class="card">✅ <b>Musa Accepted Your Wave</b><br><small>2 mins ago - Yellow line ON</small></div>
-<div class="card">👋 <b>3 Drivers Were Sent Your Wave</b><br><small>Waiting for 1 to accept...</small></div>
-<div class="card">✅ <b>Email Confirmed - You Are Verified</b><br><small>Welcome to Anndrive</small></div>
-<div class="card">💙 <b>Mama T's Shop Near You</b><br><small>Open • 5 mins away</small></div>
-<div class="card">🌙 <b>7PM - Map Is Now OFF</b><br><small>See you tomorrow 6AM</small></div>
+<div class="header"><h1>NOTIFICATIONS</h1></div>
+<div class="card">✅ <b>Email Confirmed - You Are Verified</b></div>
+<div class="card">💙 <b>Mama T's Shop Near You</b></div>
+<div class="card">🌙 <b>7PM - Map Is Now OFF</b></div>
 </div>
 
-<!-- PAGE 7 PROFILE -->
 <div id="p7" class="page">
-<div class="header"><h1>MY PROFILE</h1><p>Verified • Blue Dot</p></div>
-<div class="card"><b>Name:</b> Jonathan<br><b>Email:</b> you@gmail.com<br><b>Dot:</b> 🔵 Blue - You<br><b>Profile Complete: <span id="pct">60%</span></b><br><button class="btn btn-gold" onclick="document.getElementById('kyc').style.display='block'">COMPLETE PROFILE</button>
-<div id="kyc" style="display:none;margin-top:12px;border-top:1px solid #eee;padding-top:12px"><b>Complete Your Profile</b><p style="font-size:12px;color:#666">Driver: ID + License + Plate<br>Individual: ID Only</p><button class="btn btn-white">📸 UPLOAD ID</button><button class="btn btn-white">📸 UPLOAD DRIVER LICENSE</button><button class="btn btn-white">📸 UPLOAD VEHICLE PLATE</button><button class="btn btn-green" onclick="document.getElementById('pct').innerText='100%';alert('Profile 100% Complete')">SAVE PROFILE - 100%</button></div></div>
-<div class="card"><button class="btn btn-green" onclick="show('p5')">🏪 BUSINESS</button><button class="btn btn-white" onclick="show('p1')">LOG OUT</button></div>
+<div class="header"><h1>MY PROFILE</h1><p>Saved to Backend</p></div>
+<div class="card"><b>Name:</b> <span id="profName">-</span><br><b>Email:</b> <span id="profEmail">-</span><br><b>Profile: <span id="pct">60%</span></b><br><button class="btn btn-gold" onclick="document.getElementById('kyc').style.display='block'">COMPLETE PROFILE</button>
+<div id="kyc" style="display:none;margin-top:12px"><input id="kycId" placeholder="ID Number"><input id="kycLicense" placeholder="License - if Driver"><input id="kycPlate" placeholder="Plate - if Driver"><button class="btn btn-green" onclick="saveProfile()">SAVE PROFILE TO BACKEND</button><div id="profileMsg"></div></div></div>
+<div class="card"><button class="btn btn-green" onclick="show('p5')">🏪 BUSINESS</button><button class="btn btn-white" onclick="doLogout()">LOG OUT</button></div>
 </div>
 
-<!-- PAGE 8 PRIVACY -->
 <div id="p8" class="page">
-<div class="header"><h1>PRIVACY</h1><p>Your safety is more important than money</p></div>
-<div class="card"><h2>🌙 Map OFF 7PM - 6AM</h2><p style="font-size:13px;line-height:1.8;margin-top:8px"><b>1.</b> Home Zone Hidden - Only area, not house<br><b>2.</b> No Tracking At Night<br><b>3.</b> Ghost Mode - Become invisible<br><b>4.</b> ID Is Private<br><b>5.</b> Only 1 Driver Sees You<br><b>6.</b> Business Cannot See You</p></div>
+<div class="header"><h1>PRIVACY</h1></div>
+<div class="card"><h2>🌙 Map OFF 7PM - 6AM</h2><p style="font-size:13px;line-height:1.8">Home Zone Hidden, No Tracking At Night, Ghost Mode, ID Private, Business Cannot See You</p></div>
 </div>
 
 <div class="bottom">
 <div class="on" onclick="show('p3')">🏠<br>Home</div>
 <div onclick="show('p6')">🔔<br>Alerts</div>
-<div onclick="show('p4')">👋<br>Wave</div>
 <div onclick="show('p8')">🌙<br>Privacy</div>
 <div onclick="show('p7')">👤<br>Profile</div>
 </div>
 
 <script>
-function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);setTimeout(()=>{if(map)map.invalidateSize();if(map2)map2.invalidateSize();},300);}
-function toggleGhost(b){b.innerText=b.innerText.includes('OFF')?'👻 GHOST MODE - ON - Invisible':'👻 GHOST MODE - OFF';}
-function doWave(){document.getElementById('waveResult').style.display='block';alert('Wave sent to 3 drivers! Musa Accepted!');}
-let map,map2,youMarker,youMarker2,markers=[];
-let youLat=6.2833,youLng=-10.6667;
+const BACKEND_URL = "https://kdwceoekajxqtbidkckp.supabase.co";
+const BACKEND_KEY = "sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa";
+const db = supabase.createClient(BACKEND_URL, BACKEND_KEY);
+let currentEmail = "";
+function show(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);setTimeout(()=>{if(map)map.invalidateSize();},300);}
+function toggleGhost(b){b.innerText=b.innerText.includes('OFF')?'👻 GHOST MODE - ON':'👻 GHOST MODE - OFF';}
+async function doSignup(){
+  const name=document.getElementById('suName').value;
+  const email=document.getElementById('suEmail').value;
+  const pass=document.getElementById('suPass').value;
+  const role=document.getElementById('suRole').value;
+  const vehicle=document.getElementById('suVehicle').value;
+  const msg=document.getElementById('signupMsg');
+  if(!email||!pass){msg.innerHTML='<div class="msg">Enter Email + Password</div>';return;}
+  msg.innerHTML='<div class="msg">Sending code to '+email+'... Wait...</div>';
+  currentEmail=email;
+  const {data,error}=await db.auth.signUp({email:email,password:pass,options:{data:{full_name:name,[STRIPPED]
+  if(error){msg.innerHTML='<div class="msg">Error: '+error.message+'</div>';return;}
+  const {error:otpErr}=await db.auth.signInWithOtp({email:email});
+  if(otpErr){msg.innerHTML='<div class="msg">Account created. OTP Error: '+otpErr.message+'</div>';}
+  else{msg.innerHTML='<div class="msg ok">✅ Code sent! Check Gmail + Spam</div>';}
+  document.getElementById('showEmailText').innerText='Code sent to: '+email;
+  document.getElementById('profName').innerText=name;
+  document.getElementById('profEmail').innerText=email;
+  document.getElementById('topEmail').innerText=email;
+  setTimeout(()=>show('p2'),1000);
+}
+async function doVerify(){
+  const code=document.getElementById('c1').value+document.getElementById('c2').value+document.getElementById('c3').value+document.getElementById('c4').value+document.getElementById('c5').value+document.getElementById('c6').value;
+  const msg=document.getElementById('verifyMsg');
+  if(code.length!==6){msg.innerHTML='<div class="msg">Enter 6 digits</div>';return;}
+  const {data,error}=await db.auth.verifyOtp({email:currentEmail,token:code,type:'email'});
+  if(error){msg.innerHTML='<div class="msg">Wrong code: '+error.message+'</div>';return;}
+  alert('✅ Verified!');
+  show('p3');initMaps();
+}
+async function doResend(){
+  const {error}=await db.auth.signInWithOtp({email:currentEmail});
+  if(error) alert('Error: '+error.message); else alert('Code resent to '+currentEmail);
+}
+async function doLogin(){
+  const email=document.getElementById('liEmail').value;
+  const pass=document.getElementById('liPass').value;
+  const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
+  if(error){document.getElementById('loginMsg').innerHTML='<div class="msg">Error: '+error.message+'</div>';return;}
+  document.getElementById('profEmail').innerText=email;document.getElementById('topEmail').innerText=email;
+  show('p3');initMaps();
+}
+async function doLogin2(){
+  const email=document.getElementById('liEmail2').value;
+  const pass=document.getElementById('liPass2').value;
+  const {data,error}=await db.auth.signInWithPassword({email:email,password:pass});
+  if(error){document.getElementById('loginMsg2').innerHTML='<div class="msg">Error: '+error.message+'</div>';return;}
+  show('p3');initMaps();
+}
+async function saveProfile(){
+  const msg=document.getElementById('profileMsg');
+  const {data:{user}}=await db.auth.getUser();
+  if(!user){msg.innerHTML='<div class="msg">Login first</div>';return;}
+  const {error}=await db.from('profiles').upsert({id:user.id,email:user.email,full_name:document.getElementById('profName').innerText,id_number:document.getElementById('kycId').value,license_number:document.getElementById('kycLicense').value,plate_number:document.getElementById('kycPlate').value,profile_complete:100});
+  if(error){msg.innerHTML='<div class="msg">Error: '+error.message+'</div>';return;}
+  document.getElementById('pct').innerText='100%';msg.innerHTML='<div class="msg ok">✅ Saved to Backend - 100%</div>';
+}
+async function doLogout(){await db.auth.signOut();show('p1');}
+let map,markers=[],youMarker;let youLat=6.2833,youLng=-10.6667;
 function initMaps(){
 if(map) return;
 map=L.map('map').setView([youLat,youLng],14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map);
-youMarker=L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('🔵 YOU - Blue Dot');
-addDriver(map,6.288,-10.655,'Musa - Keke','#2ECC71');
-addDriver(map,6.278,-10.665,'James - Taxi','#FFD700');
-addDriver(map,6.29,-10.66,'Kollie - Bike','#FF3B30');
-addDriver(map,6.273,-10.65,'City Bus','#8B4513');
-addDriver(map,6.285,-10.67,'Sarah - Person','#ffffff');
-addDriver(map,6.295,-10.645,'Unknown','#888888');
-L.marker([6.283,-10.66]).addTo(map).bindPopup('📍 Mama T Shop - Open');
-map2=L.map('map2').setView([youLat,youLng],15);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap'}).addTo(map2);
-youMarker2=L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:12}).addTo(map2).bindPopup('🔵 YOU');
-L.circleMarker([6.288,-10.655],{color:'#2ECC71',fillColor:'#2ECC71',fillOpacity:1,radius:10}).addTo(map2).bindPopup('Musa Coming');
-L.polyline([[youLat,youLng],[6.288,-10.655]],{color:'#FFD700',weight:4}).addTo(map2);
-if(navigator.geolocation){
-navigator.geolocation.watchPosition(pos=>{youLat=pos.coords.latitude;youLng=pos.coords.longitude;youMarker.setLatLng([youLat,youLng]);youMarker2.setLatLng([youLat,youLng]);map.setView([youLat,youLng],14);document.getElementById('mapStatus').innerText='LIVE - GPS: '+youLat.toFixed(4)+', '+youLng.toFixed(4);},()=>{document.getElementById('mapStatus').innerText='Using Paynesville Demo - Allow GPS for real live';},{enableHighAccuracy:true});
-}
+youMarker=L.circleMarker([youLat,youLng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('🔵 YOU');
+addDriver(6.288,-10.655,'Musa - Keke','#2ECC71');addDriver(6.278,-10.665,'James - Taxi','#FFD700');addDriver(6.29,-10.66,'Kollie - Bike','#FF3B30');addDriver(6.273,-10.65,'City Bus','#8B4513');
+L.marker([6.283,-10.66]).addTo(map).bindPopup('📍 Mama T Shop');
+if(navigator.geolocation){navigator.geolocation.watchPosition(pos=>{youLat=pos.coords.latitude;youLng=pos.coords.longitude;youMarker.setLatLng([youLat,youLng]);map.setView([youLat,youLng],14);document.getElementById('mapStatus').innerText='LIVE - GPS: '+youLat.toFixed(4)+', '+youLng.toFixed(4);},()=>{document.getElementById('mapStatus').innerText='Using Paynesville Demo';},{enableHighAccuracy:true});}
 setInterval(()=>{markers.forEach(m=>{let ll=m.getLatLng();m.setLatLng([ll.lat+(Math.random()-0.5)*0.002,ll.lng+(Math.random()-0.5)*0.002]);});},3000);
 }
-function addDriver(mp,lat,lng,name,color){let m=L.circleMarker([lat,lng],{color:color,fillColor:color,fillOpacity:1,radius:10}).addTo(mp).bindPopup(name);markers.push(m);}
+function addDriver(lat,lng,name,color){let m=L.circleMarker([lat,lng],{color:color,fillColor:color,fillOpacity:1,radius:10}).addTo(map).bindPopup(name);markers.push(m);}
 </script>
 </body>
 <html>
