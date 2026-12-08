@@ -57,10 +57,12 @@ label{display:block;margin-top:12px;font-size:13px}input,select{width:100%;paddi
 
 <div id="pMap" class="page">
 <h1>Anndrive</h1><p style="font-size:12px;margin-top:6px">Paynesville • <span id="topE">You are in</span> • <span id="ms">GPS...</span></p>
-<p style="font-size:12px;color:#0E7A3D">Logged in: <b id="topN">-</b> • <span id="st2">Online: -</span></p>
+<p style="font-size:12px;color:#0E7A3D">Logged in: <b id="topN">-</b> • <span id="st2">Online: -</span> • <span id="liveCount">Live users: 0</span></p>
 <div class="mb"><button class="on" id="bV" onclick="chg('voyager')">🗺️ Real Map</button><button id="bO" onclick="chg('osm')">OpenStreet</button><button id="bS" onclick="chg('sat')">🛰️ Satellite</button></div>
-<div class="mb"><button onclick="flt('all')">All</button><button onclick="flt('keke')">Keke</button><button onclick="flt('taxi')">Taxi</button><button onclick="flt('bike')">Bike</button><button onclick="flt('bus')">Bus</button></div>
+<div class="mb"><button onclick="flt('all')">All</button><button onclick="flt('keke')">Keke</button><button onclick="flt('taxi')">Taxi</button><button onclick="flt('bike')">Bike</button><button onclick="flt('bus')">Bus</button><button onclick="flt('live')">⚪ Live People</button></div>
 <div id="map"></div>
+<p style="font-size:11px;margin-top:6px">🔵 You • ⚪ Sister / Real People • 🟢 Keke • 🟡 Taxi • 🔴 Bike • 🟤 Bus</p>
+<p style="font-size:11px;color:#C00" id="liveHint">If you don't see your sister, ask her to: 1) Allow Location 2) Turn OFF Ghost Mode 3) Stay on Map page</p>
 </div>
 
 <div id="pProf" class="page">
@@ -70,8 +72,8 @@ label{display:block;margin-top:12px;font-size:13px}input,select{width:100%;paddi
 <label>Type</label><input id="pt" readonly>
 <button class="btn btn-green" onclick="saveName()">Save Name</button><div id="pm"></div>
 <h2>Privacy Note !!!</h2>
-<div class="row"><div><b>HomeZone</b><br><small>When you are near home, you become invisible to everyone.</small></div><div class="sw" id="hs" onclick="tog('hs','hm')"><div class="kn"></div></div></div><div id="hm" style="font-size:12px;color:#0E7A3D"></div>
-<div class="row"><div><b>Ghost Mode</b><br><small>Make you invisible but still see others.</small></div><div class="sw" id="gs" onclick="tog('gs','gm')"><div class="kn"></div></div></div><div id="gm" style="font-size:12px;color:#0E7A3D"></div>
+<div class="row"><div><b>HomeZone</b><br><small>When you are near home, you become invisible.</small></div><div class="sw" id="hs" onclick="tog('hs','hm')"><div class="kn"></div></div></div><div id="hm" style="font-size:12px;color:#0E7A3D"></div>
+<div class="row"><div><b>Ghost Mode</b><br><small>If ON, your sister CANNOT see you. Keep OFF to be seen.</small></div><div class="sw" id="gs" onclick="tog('gs','gm')"><div class="kn"></div></div></div><div id="gm" style="font-size:12px;color:#0E7A3D"></div>
 <h2>Important !!!</h2><p style="margin-top:8px;line-height:1.6">App will turn off location at 7PM. You can turn it on anytime.</p>
 <div class="row"><div><b>Auto OFF at 7PM</b></div><div class="sw on" id="as" onclick="tog('as','am')"><div class="kn"></div></div></div><div id="am" style="font-size:12px;color:#0E7A3D">Auto OFF is ON</div>
 <button class="btn btn-white" onclick="logout()">Logout</button>
@@ -90,36 +92,53 @@ label{display:block;margin-top:12px;font-size:13px}input,select{width:100%;paddi
 <script>
 var db=null;try{db=supabase.createClient("https://kdwceoekajxqtbidkckp.supabase.co","sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa")}catch(e){}
 if("serviceWorker" in navigator){navigator.serviceWorker.register("sw.js").catch(function(){})}
+var curUser=null,curName="",curEmail="";
 function show(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.getElementById(id).classList.add('active');window.scrollTo(0,0);setTimeout(function(){if(window.map)map.invalidateSize()},300)}
 function eye(id,b){var i=document.getElementById(id);if(i.type==="password"){i.type="text";b.innerText="🙈"}else{i.type="password";b.innerText="👁️"}}
 function isEmail(e){return e&&e.indexOf('@')>0&&e.indexOf('.')>e.indexOf('@')+1}
 function st(t,ok){document.getElementById('st').innerText=t;document.getElementById('st2').innerText=t;document.getElementById('st').style.color=ok?'#0E7A3D':'#C00'}
-function tog(id,mid){var el=document.getElementById(id),on=el.classList.contains('on');el.classList.toggle('on');var m=document.getElementById(mid);if(id==='gs'&&window.ym){ym.setOpacity(!on?0:1)}m.innerText=!on?'ON':'OFF'}
-function setP(n,e,t){document.getElementById('pn').value=n;document.getElementById('pe').value=e;document.getElementById('pt').value=t||'';document.getElementById('topE').innerText=e;document.getElementById('topN').innerText=n;document.getElementById('wel').innerText='Welcome '+n}
+function tog(id,mid){var el=document.getElementById(id),on=el.classList.contains('on');el.classList.toggle('on');var m=document.getElementById(mid);m.innerText=!on?'ON':'OFF';if(id==='gs'){if(window.ym)ym.setOpacity(!on?0:1);if(curUser)sendLocation();}}
+function setP(n,e,t){curName=n;curEmail=e;document.getElementById('pn').value=n;document.getElementById('pe').value=e;document.getElementById('pt').value=t||'';document.getElementById('topE').innerText=e;document.getElementById('topN').innerText=n;document.getElementById('wel').innerText='Welcome '+n}
 function forgot(){var e=prompt('Email to reset:');if(!e)return;if(db)db.auth.resetPasswordForEmail(e).then(function(r){alert(r.error?r.error.message:'Check email - check Spam too')})}
 async function signup(){
 var n=document.getElementById('n').value.trim(),e=document.getElementById('e').value.trim().toLowerCase(),p=document.getElementById('p').value,t=document.getElementById('t').value,v=document.getElementById('v').value,m=document.getElementById('m1'),b=document.getElementById('sb');
 if(!n){m.innerHTML='<div class="msg err">Enter Name</div>';return}
-if(!isEmail(e)){m.innerHTML='<div class="msg err">Enter correct email - e.g. jonathan@gmail.com</div>';return}
-if(!p||p.length<6){m.innerHTML='<div class="msg err">Password 6+ letters. Tap 👁️</div>';return}
+if(!isEmail(e)){m.innerHTML='<div class="msg err">Enter correct email</div>';return}
+if(!p||p.length<6){m.innerHTML='<div class="msg err">Password 6+ letters</div>';return}
 b.innerText="SAVING...";st("Online: Saving...",false);m.innerHTML='<div class="msg">Saving online...</div>';
 var saved=false,err="",uid=null;
-if(db){try{var r=await db.auth.signUp({email:e,password:p,options:{data:{full_name:n}}});if(r.error){if(r.error.message.toLowerCase().includes("already")){m.innerHTML='<div class="msg err">Already exists. Use LOGIN.</div>';st("Online: Already exists",false);b.innerText="Create Account ->";return}else err=r.error.message}else{saved=true;uid=r.data&&r.data.user?r.data.user.id:null;if(uid){var r2=await db.from('profiles').insert({id:uid,email:e,full_name:n,role:t,vehicle:v,profile_complete:60});if(r2.error)err="Profile: "+r2.error.message}}}catch(e){err=e.message}}else err="No internet";
-try{var u=JSON.parse(localStorage.getItem('anndrive_users')||'[]');if(!u.find(function(x){return x.email===e})){u.push({name:n,email:e,pass:p,type:t});localStorage.setItem('anndrive_users',JSON.stringify(u))}}catch(e){}
-if(saved&&!err){st("Online: ✅ SAVED",true);m.innerHTML='<div class="msg ok">✅ Saved Online! Going to Map...</div>'}else if(saved){st("Online: ⚠️ "+err,false);m.innerHTML='<div class="msg">'+err+'</div>'}else{st("Online: ❌ "+err,false);m.innerHTML='<div class="msg err">NOT SAVED ONLINE: '+err+'</div>'}
-setP(n,e,t);b.innerText="Create Account ->";document.getElementById('bot').classList.add('show');setTimeout(function(){show('pMap');init()},1000);
+if(db){try{var r=await db.auth.signUp({email:e,password:p,options:{data:{full_name:n}}});if(r.error){if(r.error.message.toLowerCase().includes("already")){m.innerHTML='<div class="msg err">Already exists. Use LOGIN.</div>';st("Online: Already exists",false);b.innerText="Create Account ->";return}else err=r.error.message}else{saved=true;uid=r.data&&r.data.user?r.data.user.id:null;curUser=uid;if(uid){var r2=await db.from('profiles').insert({id:uid,email:e,full_name:n,role:t,vehicle:v,profile_complete:60});if(r2.error)err="Profile: "+r2.error.message}}}catch(e){err=e.message}}else err="No internet";
+if(saved&&!err){st("Online: ✅ SAVED",true);m.innerHTML='<div class="msg ok">✅ Saved Online!</div>'}else if(saved){st("Online: ⚠️ "+err,false);m.innerHTML='<div class="msg">'+err+'</div>'}else{st("Online: ❌ "+err,false);m.innerHTML='<div class="msg err">NOT SAVED: '+err+'</div>'}
+setP(n,e,t);b.innerText="Create Account ->";document.getElementById('bot').classList.add('show');setTimeout(function(){show('pMap');init()},800);
 }
 async function login(eId,pId,mId){
 var e=document.getElementById(eId).value.trim().toLowerCase(),p=document.getElementById(pId).value,m=document.getElementById(mId);
 if(!isEmail(e)){m.innerHTML='<div class="msg err">Enter correct email</div>';return}
-if(db){var r=await db.auth.signInWithPassword({email:e,password:p});if(!r.error){var n=(r.data.user.user_metadata&&r.data.user.user_metadata.full_name)||e;setP(n,e,'');document.getElementById('bot').classList.add('show');show('pMap');init();return}else{var u=JSON.parse(localStorage.getItem('anndrive_users')||'[]');var f=u.find(function(x){return x.email===e&&x.pass===p});if(f){setP(f.name,e,f.type);document.getElementById('bot').classList.add('show');show('pMap');init();return} m.innerHTML='<div class="msg err">'+r.error.message+'</div>';return}}
+if(db){var r=await db.auth.signInWithPassword({email:e,password:p});if(!r.error){var n=(r.data.user.user_metadata&&r.data.user.user_metadata.full_name)||e;curUser=r.data.user.id;setP(n,e,'');document.getElementById('bot').classList.add('show');show('pMap');init();return}else{m.innerHTML='<div class="msg err">'+r.error.message+'</div>';return}}
 }
-async function saveName(){var n=document.getElementById('pn').value,m=document.getElementById('pm');if(db){try{var u=await db.auth.getUser();if(u.data&&u.data.user){var r=await db.from('profiles').upsert({id:u.data.user.id,email:u.data.user.email,full_name:n,profile_complete:100});if(r.error){m.innerHTML='<div class="msg err">'+r.error.message+'</div>';return}m.innerHTML='<div class="msg ok">✅ Saved Online</div>';return}}catch(e){}}alert('Saved: '+n)}
-function logout(){if(db)try{db.auth.signOut()}catch(e){}document.getElementById('bot').classList.remove('show');show('p1')}
-var map,markers=[],ym,layer,lat=6.2833,lng=-10.6667;
-function init(){if(map)return;map=L.map('map').setView([lat,lng],15);layer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© CARTO'}).addTo(map);ym=L.circleMarker([lat,lng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('YOU');add(6.288,-10.655,'Musa - Keke','#2ECC71','keke');add(6.278,-10.665,'James - Taxi','#FFD700','taxi');add(6.29,-10.66,'Kollie - Bike','#FF3B30','bike');add(6.273,-10.65,'City Bus','#8B4513','bus');L.marker([6.283,-10.66]).addTo(map).bindPopup('Mama T Shop');if(navigator.geolocation)navigator.geolocation.watchPosition(function(pos){lat=pos.coords.latitude;lng=pos.coords.longitude;ym.setLatLng([lat,lng]);map.setView([lat,lng],15);document.getElementById('ms').innerText='LIVE: '+lat.toFixed(4)},function(){document.getElementById('ms').innerText='Paynesville Demo'})}
+async function saveName(){var n=document.getElementById('pn').value,m=document.getElementById('pm');if(db){try{var u=await db.auth.getUser();if(u.data&&u.data.user){var r=await db.from('profiles').upsert({id:u.data.user.id,email:u.data.user.email,full_name:n,profile_complete:100});if(r.error){m.innerHTML='<div class="msg err">'+r.error.message+'</div>';return}m.innerHTML='<div class="msg ok">✅ Saved Online</div>';curName=n;return}}catch(e){}}alert('Saved: '+n)}
+function logout(){if(db)try{db.auth.signOut()}catch(e){}curUser=null;document.getElementById('bot').classList.remove('show');show('p1')}
+var map,markers=[],ym,layer,lat=6.2833,lng=-10.6667,liveMarkers={};
+function init(){if(map)return;map=L.map('map').setView([lat,lng],15);layer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{attribution:'© CARTO'}).addTo(map);ym=L.circleMarker([lat,lng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:13}).addTo(map).bindPopup('YOU');add(6.288,-10.655,'Musa - Keke','#2ECC71','keke');add(6.278,-10.665,'James - Taxi','#FFD700','taxi');add(6.29,-10.66,'Kollie - Bike','#FF3B30','bike');add(6.273,-10.65,'City Bus','#8B4513','bus');L.marker([6.283,-10.66]).addTo(map).bindPopup('Mama T Shop');
+if(navigator.geolocation)navigator.geolocation.watchPosition(function(pos){lat=pos.coords.latitude;lng=pos.coords.longitude;ym.setLatLng([lat,lng]);map.setView([lat,lng],15);document.getElementById('ms').innerText='LIVE: '+lat.toFixed(4)+', '+lng.toFixed(4);sendLocation();},function(){document.getElementById('ms').innerText='Paynesville Demo - Allow Location'});
+setInterval(sendLocation,5000);setInterval(loadLive,5000);loadLive();
+}
+async function sendLocation(){
+if(!db||!curUser||!lat||!lng)return;
+var ghost=document.getElementById('gs').classList.contains('on');
+var visible=!ghost;
+try{await db.from('live_locations').upsert({user_id:curUser,email:curEmail,full_name:curName,lat:lat,lng:lng,is_visible:visible,updated_at:new Date().toISOString()},{onConflict:'user_id'});}catch(e){}
+}
+async function loadLive(){
+if(!db||!curUser)return;
+try{var r=await db.from('live_locations').select('*').neq('user_id',curUser).eq('is_visible',true);if(r.error)return;var list=r.data||[];document.getElementById('liveCount').innerText='Live users: '+list.length;
+var seen={};
+for(var i=0;i<list.length;i++){var u=list[i];seen[u.user_id]=1;if(!liveMarkers[u.user_id]){var mk=L.circleMarker([u.lat,u.lng],{color:'#fff',fillColor:'#fff',fillOpacity:1,weight:3,radius:12}).addTo(map);mk.bindPopup('⚪ '+u.full_name+'<br>'+u.email);mk.kind='live';liveMarkers[u.user_id]=mk;markers.push(mk);}else{liveMarkers[u.user_id].setLatLng([u.lat,u.lng]);liveMarkers[u.user_id].setPopupContent('⚪ '+u.full_name+'<br>'+u.email);}}
+for(var k in liveMarkers){if(!seen[k]){try{map.removeLayer(liveMarkers[k])}catch(e){}delete liveMarkers[k];}}
+}catch(e){}
+}
 function add(a,b,n,c,k){var m=L.circleMarker([a,b],{color:c,fillColor:c,fillOpacity:1,radius:10}).addTo(map).bindPopup(n);m.kind=k;markers.push(m)}
-function flt(k){markers.forEach(function(m){m.setOpacity(k==='all'||m.kind===k?1:0)})}
+function flt(k){markers.forEach(function(m){m.setOpacity(k==='all'||m.kind===k?1:0)});if(window.ym)ym.setOpacity(1)}
 function chg(t){document.getElementById('bV').classList.remove('on');document.getElementById('bO').classList.remove('on');document.getElementById('bS').classList.remove('on');map.removeLayer(layer);if(t==='voyager'){document.getElementById('bV').classList.add('on');layer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map)}if(t==='osm'){document.getElementById('bO').classList.add('on');layer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map)}if(t==='sat'){document.getElementById('bS').classList.add('on');layer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}').addTo(map)}}
 </script>
 </body>
