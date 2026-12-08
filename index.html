@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anndrive V9</title>
+<title>Anndrive V10</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -26,8 +26,7 @@ label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{
 <body>
 <div id="p1" class="page active">
 <div class="hdr"><div class="logo">Ann<span>drive</span></div><div>0 nearby</div></div>
-<div class="ver">✅ V9 CLEAN - NO WEAK GPS BOX - NO FAKE LOCATION</div>
-<p style="font-size:12px;text-align:center;margin-top:6px">If you see this green box, you have NEW code. If you still see Weak GPS box, you have OLD code.</p>
+<div class="ver">✅ V10 CLEAN - NO WEAK GPS - NO FAKE LOCATION</div>
 <div id="autoMsg" style="display:none;background:#F0FDF4;padding:10px;border-radius:10px;text-align:center;margin-top:10px">✅ Already logged in. Going to Map...</div>
 <label>Name</label><input id="n" placeholder="Jonathan Speare">
 <label>Email - ONE email only</label><input id="e" placeholder="spearejonathan6@gmail.com">
@@ -37,10 +36,10 @@ label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{
 <button class="btn btn-p" onclick="signup()">Create Account</button><div id="m1"></div>
 <div class="box"><b>Log In</b><label>Email</label><input id="le"><label>Password</label><div class="pass"><input id="lp" type="password"><button class="eye" onclick="eye('lp',this)">👁</button></div><button class="btn btn-p" onclick="login('le','lp','m2')">Log In</button><button class="btn btn-g" onclick="resetPass()">Forgot Password</button><div id="m2"></div></div>
 </div>
-<div id="pLogin" class="page"><div class="hdr"><div class="logo">Ann<span>drive</span></div></div><div class="ver">✅ V9 CLEAN</div><label>Email</label><input id="le2"><label>Password</label><div class="pass"><input id="lp2" type="password"><button class="eye" onclick="eye('lp2',this)">👁</button></div><button class="btn btn-p" onclick="login('le2','lp2','m3')">Log In</button><button class="btn btn-g" onclick="show('p1')">Back</button><div id="m3"></div></div>
+<div id="pLogin" class="page"><div class="hdr"><div class="logo">Ann<span>drive</span></div></div><div class="ver">✅ V10 CLEAN</div><label>Email</label><input id="le2"><label>Password</label><div class="pass"><input id="lp2" type="password"><button class="eye" onclick="eye('lp2',this)">👁</button></div><button class="btn btn-p" onclick="login('le2','lp2','m3')">Log In</button><button class="btn btn-g" onclick="show('p1')">Back</button><div id="m3"></div></div>
 <div id="pMap" class="page">
 <div class="hdr"><div class="logo">Ann<span>drive</span></div><div id="liveCount">0 nearby</div></div>
-<div class="ver">✅ V9 CLEAN - NO WEAK GPS</div>
+<div class="ver">✅ V10 CLEAN - NO WEAK GPS</div>
 <p style="margin-top:8px">Hello, <b id="topN">-</b> • <span id="topE">-</span> • <span id="zoneBadge">Visible</span></p>
 <p id="locMsg" style="background:#FFFBEB;padding:10px;border-radius:10px;margin-top:10px;text-align:center">📍 Waiting for real location... Go outside.</p>
 <div class="tabs"><button class="on" id="bO" onclick="chg('osm')">🗺️ OpenStreet</button><button id="bS" onclick="chg('sat')">🛰️ Satellite</button><button id="bV" onclick="chg('std')">🌍 Standard</button></div>
@@ -49,14 +48,14 @@ label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{
 <div id="liveList"></div><p id="noLive" style="text-align:center;font-size:12px;color:#64748B;margin-top:10px">No one else online yet.</p>
 </div>
 <div id="pProf" class="page">
-<div class="hdr"><div class="logo">Ann<span>drive</span></div></div><div class="ver">✅ V9 CLEAN</div>
+<div class="hdr"><div class="logo">Ann<span>drive</span></div></div><div class="ver">✅ V10 CLEAN</div>
 <div style="text-align:center;margin-top:10px"><img id="profImg" class="av" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" onclick="document.getElementById('filePic').click()"><input type="file" id="filePic" accept="image/*" style="display:none" onchange="changePic(this)"></div>
 <label>Name</label><input id="pn"><label>Email</label><input id="pe"><label>Type</label><input id="pt" readonly><button class="btn btn-p" onclick="saveName()">Save</button><div id="pm"></div>
 <div class="box"><b>HomeZone</b><div class="row"><div><b>HomeZone</b><br><small id="homeInfo">Not set</small></div><div class="sw" id="hs" onclick="togHome()"><div class="kn"></div></div></div><button class="btn btn-p" onclick="setHome()">Set Home Here</button></div>
 <div class="box"><b>Ghost Mode</b><div class="row"><div><b>Ghost</b><br><small id="ghostInfo">Off</small></div><div class="sw" id="gs" onclick="togGhost()"><div class="kn"></div></div></div></div>
 <button class="btn btn-g" onclick="logout()">Log Out</button>
 </div>
-<div id="pNot" class="page"><div class="hdr"><div class="logo">Ann<span>drive</span></div></div><div class="ver">✅ V9 CLEAN</div><div class="box"><b>Welcome</b><br><small id="wel">Ready</small></div></div>
+<div id="pNot" class="page"><div class="hdr"><div class="logo">Ann<span>drive</span></div></div><div class="ver">✅ V10 CLEAN</div><div class="box"><b>Welcome</b><br><small id="wel">Ready</small></div></div>
 <div id="bot" class="bottom"><div onclick="show('pMap')">Map</div><div onclick="show('pNot')">Notifications</div><div onclick="show('pProf')">Profile</div></div>
 <script>
 var db=null;try{db=supabase.createClient("https://kdwceoekajxqtbidkckp.supabase.co","sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa")}catch(e){}
