@@ -3,786 +3,178 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One Drive — Ride & Move Faster</title>
-
-  <!-- Leaflet Real Map CSS & JS -->
+  <title>One Drive</title>
   <link rel="stylesheet" href="https://unpkg.com" />
   <script src="https://unpkg.com"></script>
-
   <style>
-    :root {
-      --red: #e11d48;
-      --red-dark: #be123c;
-      --red-soft: #fff1f2;
-      --red-border: #fecdd3;
-      --white: #ffffff;
-      --bg: #f8fafc;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.14);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: #e2e8f0;
-      display: flex;
-      justify-content: center;
-      min-height: 100vh;
-      color: var(--text);
-    }
-
-    .phone-frame {
-      width: 100%;
-      max-width: 430px;
-      background: var(--white);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      overflow-x: hidden;
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
-    }
-
-    /* Screens */
-    .screen {
-      display: none;
-      flex: 1;
-      flex-direction: column;
-      padding-bottom: 76px;
-    }
-
-    .screen.active {
-      display: flex;
-    }
-
-    /* ================= AUTH SCREEN ================= */
-    #authScreen {
-      padding: 32px 24px;
-      background: linear-gradient(180deg, var(--red) 0%, var(--red-dark) 42%, var(--white) 42%);
-      justify-content: center;
-    }
-
-    .auth-brand {
-      text-align: center;
-      color: var(--white);
-      margin-bottom: 28px;
-    }
-
-    .logo-mark {
-      width: 68px;
-      height: 68px;
-      background: var(--white);
-      color: var(--red);
-      border-radius: 22px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.8rem;
-      font-weight: 900;
-      letter-spacing: -1px;
-      margin-bottom: 12px;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.18);
-    }
-
-    .auth-brand h1 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-    }
-
-    .auth-brand p {
-      font-size: 0.9rem;
-      opacity: 0.92;
-      margin-top: 4px;
-    }
-
-    .auth-card {
-      background: var(--white);
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
-      border: 1px solid var(--border);
-    }
-
-    .auth-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-    }
-
-    .auth-tab {
-      padding: 10px;
-      border: none;
-      background: transparent;
-      font-weight: 700;
-      font-size: 0.88rem;
-      color: var(--muted);
-      border-radius: 9px;
-      cursor: pointer;
-      transition: 0.2s;
-    }
-
-    .auth-tab.active {
-      background: var(--white);
-      color: var(--red);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    }
-
-    .field {
-      margin-bottom: 14px;
-    }
-
-    .field label {
-      display: block;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-
-    .field input, .field select {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      font-size: 0.95rem;
-      outline: none;
-      transition: 0.2s;
-    }
-
-    .field input:focus, .field select:focus {
-      border-color: var(--red);
-      box-shadow: 0 0 0 3px var(--red-soft);
-    }
-
-    .btn-red {
-      width: 100%;
-      background: var(--red);
-      color: var(--white);
-      border: none;
-      padding: 14px;
-      border-radius: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      transition: 0.2s;
-      margin-top: 6px;
-    }
-
-    .btn-red:hover {
-      background: var(--red-dark);
-      transform: translateY(-1px);
-    }
-
-    /* ================= TOP HEADER ================= */
-    .top-bar {
-      background: var(--white);
-      padding: 16px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--border);
-      z-index: 10;
-    }
-
-    .top-title h2 {
-      font-size: 1.25rem;
-      font-weight: 800;
-      color: var(--red);
-    }
-
-    .top-title span {
-      font-size: 0.78rem;
-      color: var(--muted);
-      display: block;
-    }
-
-    .live-pill {
-      background: var(--red-soft);
-      color: var(--red);
-      border: 1px solid var(--red-border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      background: var(--red);
-      border-radius: 50%;
-      animation: ping 1.5s infinite;
-    }
-
-    @keyframes ping {
-      0% { transform: scale(0.9); opacity: 1; }
-      75% { transform: scale(1.6); opacity: 0.2; }
-      100% { transform: scale(0.9); opacity: 1; }
-    }
-
-    /* ================= HOME / MAP SCREEN ================= */
-    #mapContainer {
-      width: 100%;
-      height: 270px;
-      background: var(--red-soft);
-      position: relative;
-      z-index: 1;
-    }
-
-    .booking-panel {
-      background: var(--white);
-      border-top-left-radius: 26px;
-      border-top-right-radius: 26px;
-      margin-top: -22px;
-      padding: 20px;
-      z-index: 5;
-      box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
-      flex: 1;
-    }
-
-    .route-inputs {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 16px;
-    }
-
-    .route-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .route-row + .route-row {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px dashed var(--border);
-    }
-
-    .dot-pickup {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: var(--red);
-      flex-shrink: 0;
-    }
-
-    .dot-drop {
-      width: 10px;
-      height: 10px;
-      border-radius: 3px;
-      background: var(--text);
-      flex-shrink: 0;
-    }
-
-    .route-row input {
-      border: none;
-      background: transparent;
-      width: 100%;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--text);
-      outline: none;
-    }
-
-    .section-heading {
-      font-size: 0.85rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-
-    .ride-list {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-
-    .ride-card {
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 10px 8px;
-      text-align: center;
-      cursor: pointer;
-      transition: 0.2s;
-      background: var(--white);
-    }
-
-    .ride-card.selected {
-      border-color: var(--red);
-      background: var(--red-soft);
-    }
-
-    .ride-icon {
-      font-size: 1.5rem;
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .ride-name {
-      font-size: 0.82rem;
-      font-weight: 800;
-      display: block;
-    }
-
-    .ride-price {
-      font-size: 0.74rem;
-      color: var(--red);
-      font-weight: 700;
-    }
-
-    /* Active Ride Banner */
-    .active-ride-box {
-      display: none;
-      background: var(--red-soft);
-      border: 1.5px solid var(--red);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-
-    .active-ride-box.show {
-      display: block;
-    }
-
-    .driver-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .driver-row strong {
-      color: var(--red);
-      font-size: 0.95rem;
-    }
-
-    .btn-cancel {
-      background: var(--white);
-      color: var(--red);
-      border: 1px solid var(--red);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* ================= NOTIFICATIONS SCREEN ================= */
-    .content-pad {
-      padding: 20px;
-    }
-
-    .notif-card {
-      display: flex;
-      gap: 14px;
-      background: var(--white);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
-    }
-
-    .notif-card.unread {
-      border-left: 4px solid var(--red);
-      background: var(--red-soft);
-    }
-
-    .notif-badge {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: var(--red);
-      color: var(--white);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.2rem;
-      flex-shrink: 0;
-    }
-
-    .notif-body h4 {
-      font-size: 0.92rem;
-      font-weight: 700;
-      margin-bottom: 3px;
-    }
-
-    .notif-body p {
-      font-size: 0.82rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .notif-time {
-      font-size: 0.72rem;
-      color: var(--red);
-      font-weight: 700;
-      margin-top: 6px;
-      display: block;
-    }
-
-    /* ================= PROFILE SCREEN ================= */
-    .profile-hero {
-      background: linear-gradient(135deg, var(--red), var(--red-dark));
-      color: var(--white);
-      border-radius: 22px;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-bottom: 20px;
-      box-shadow: var(--shadow);
-    }
-
-    .profile-avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--white);
-      color: var(--red);
-      font-size: 1.6rem;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .profile-meta h3 {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .profile-meta p {
-      font-size: 0.84rem;
-      opacity: 0.9;
-    }
-
-    .role-chip {
-      display: inline-block;
-      margin-top: 6px;
-      background: rgba(255, 255, 255, 0.2);
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-    }
-
-    .stat-row {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .stat-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .stat-box strong {
-      display: block;
-      font-size: 1.1rem;
-      color: var(--red);
-    }
-
-    .stat-box span {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .menu-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 14px 16px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .btn-outline-red {
-      width: 100%;
-      background: var(--white);
-      color: var(--red);
-      border: 2px solid var(--red);
-      padding: 13px;
-      border-radius: 14px;
-      font-size: 0.95rem;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 10px;
-      transition: 0.2s;
-    }
-
-    .btn-outline-red:hover {
-      background: var(--red);
-      color: var(--white);
-    }
-
-    /* ================= BOTTOM NAVIGATION ================= */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      max-width: 430px;
-      background: var(--white);
-      border-top: 1px solid var(--border);
-      display: none;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 10px 0 12px;
-      z-index: 20;
-    }
-
-    .bottom-nav.visible {
-      display: grid;
-    }
-
-    .nav-btn {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 700;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-    }
-
-    .nav-btn span.icon {
-      font-size: 1.25rem;
-    }
-
-    .nav-btn.active {
-      color: var(--red);
-    }
+    :root { --red: #e11d48; --red-dark: #be123c; --soft: #fff1f2; --border: #e2e8f0; --muted: #64748b; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #e2e8f0; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 420px; min-height: 100vh; background: #fff; display: flex; flex-direction: column; position: relative; box-shadow: 0 12px 30px rgba(0,0,0,.15); }
+    .screen { display: none; flex: 1; flex-direction: column; padding-bottom: 70px; }
+    .screen.active { display: flex; }
+
+    /* Auth */
+    #auth { padding: 32px 24px; justify-content: center; background: linear-gradient(180deg, var(--red) 38%, #fff 38%); }
+    .brand { text-align: center; color: #fff; margin-bottom: 24px; }
+    .logo { width: 60px; height: 60px; background: #fff; color: var(--red); border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.5rem; margin-bottom: 10px; }
+    .card { background: #fff; padding: 22px; border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,.08); }
+    input, select { width: 100%; padding: 12px; margin-bottom: 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: .95rem; outline: none; }
+    input:focus, select:focus { border-color: var(--red); }
+    .btn { width: 100%; padding: 13px; background: var(--red); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: .95rem; cursor: pointer; }
+    .btn:hover { background: var(--red-dark); }
+    .btn-outline { background: #fff; color: var(--red); border: 2px solid var(--red); }
+    .link { text-align: center; margin-top: 14px; font-size: .85rem; color: var(--muted); cursor: pointer; }
+    .link b { color: var(--red); }
+
+    /* Header & Map */
+    header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: none; justify-content: space-between; align-items: center; }
+    header h2 { color: var(--red); font-size: 1.2rem; }
+    .pill { background: var(--soft); color: var(--red); padding: 5px 11px; border-radius: 99px; font-size: .78rem; font-weight: 700; }
+    #map { height: 250px; width: 100%; background: var(--soft); }
+    .panel { padding: 18px; background: #fff; border-radius: 22px 22px 0 0; margin-top: -18px; z-index: 5; flex: 1; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
+    .ride { border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: .82rem; font-weight: 700; }
+    .ride.active { border-color: var(--red); background: var(--soft); color: var(--red); }
+    .status { display: none; background: var(--soft); border: 1.5px solid var(--red); padding: 12px; border-radius: 12px; margin-bottom: 12px; font-size: .85rem; }
+    .status.show { display: flex; justify-content: space-between; align-items: center; }
+
+    /* Alerts & Profile */
+    .pad { padding: 18px; }
+    .alert { padding: 13px; border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; margin-bottom: 10px; font-size: .85rem; }
+    .profile-box { background: var(--red); color: #fff; padding: 18px; border-radius: 18px; display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+    .avatar { width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--red); font-weight: 900; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; }
+
+    /* Bottom Nav */
+    nav { position: fixed; bottom: 0; width: 100%; max-width: 420px; background: #fff; border-top: 1px solid var(--border); display: none; grid-template-columns: repeat(3, 1fr); padding: 10px 0; z-index: 10; }
+    nav.show { display: grid; }
+    nav button { background: none; border: none; color: var(--muted); font-weight: 700; font-size: .78rem; cursor: pointer; }
+    nav button.active { color: var(--red); }
   </style>
 </head>
 <body>
+  <div class="app">
+    <!-- Auth -->
+    <section id="auth" class="screen active">
+      <div class="brand"><div class="logo">OD</div><h1>One Drive</h1><p>Find your location & rides</p></div>
+      <form class="card" onsubmit="login(event)">
+        <input id="nameIn" placeholder="Full Name" required />
+        <input id="emailIn" type="email" placeholder="Email Address" required />
+        <input type="password" placeholder="Password" required />
+        <select id="roleIn"><option>Passenger</option><option>Keke Driver</option><option>Taxi Driver</option><option>Bike Rider</option></select>
+        <button class="btn" id="authBtn">Sign Up</button>
+        <p class="link" onclick="toggleAuth()"><span id="authHint">Already have an account?</span> <b id="authMode">Log In</b></p>
+      </form>
+    </section>
 
-  <div class="phone-frame">
+    <header id="topBar"><div><h2>One Drive</h2><small style="color:var(--muted)">Monrovia</small></div><span class="pill" id="nearby">● 9 Nearby</span></header>
 
-    <!-- ================= 1. LOGIN / SIGN UP SCREEN ================= -->
-    <section id="authScreen" class="screen active">
-      <div class="auth-brand">
-        <div class="logo-mark">OD</div>
-        <h1>One Drive</h1>
-        <p>Fast rides & live location across town</p>
-      </div>
-
-      <div class="auth-card">
-        <div class="auth-tabs">
-          <button type="button" class="auth-tab active" id="tabSignUp" onclick="setAuthMode(true)">Sign Up</button>
-          <button type="button" class="auth-tab" id="tabLogin" onclick="setAuthMode(false)">Log In</button>
+    <!-- Home -->
+    <section id="home" class="screen">
+      <div id="map"></div>
+      <div class="panel">
+        <div class="status" id="rideStatus"><span id="statusText"></span><button onclick="cancelRide()" style="color:var(--red);background:none;border:none;font-weight:800;cursor:pointer">Cancel</button></div>
+        <input id="pickup" value="Tubman Blvd, Sinkor" placeholder="Pickup location" />
+        <input id="drop" placeholder="Where are you going?" />
+        <div class="grid">
+          <div class="ride active" onclick="pick(this,'Keke',9)">🛺<br>Keke</div>
+          <div class="ride" onclick="pick(this,'Taxi',5)">🚕<br>Taxi</div>
+          <div class="ride" onclick="pick(this,'Bike',12)">🏍️<br>Bike</div>
+          <div class="ride" onclick="pick(this,'Bus',4)">🚌<br>Bus</div>
+          <div class="ride" onclick="pick(this,'People',16)">🚶<br>People</div>
+          <div class="ride" onclick="pick(this,'Other',3)">🚘<br>Other</div>
         </div>
-
-        <form onsubmit="submitAuth(event)">
-          <div class="field" id="nameField">
-            <label>Full Name</label>
-            <input type="text" id="userName" placeholder="e.g. Samuel Kollie" required />
-          </div>
-
-          <div class="field">
-            <label>Email or Phone</label>
-            <input type="text" id="userEmail" placeholder="samuel@onedrive.lr" required />
-          </div>
-
-          <div class="field">
-            <label>Password</label>
-            <input type="password" id="userPass" placeholder="••••••••" required />
-          </div>
-
-          <div class="field" id="roleField">
-            <label>I am joining as a</label>
-            <select id="userRole">
-              <option value="Passenger">Passenger</option>
-              <option value="Keke Driver">Keke Driver</option>
-              <option value="Taxi Driver">Taxi Driver</option>
-              <option value="Bike Rider">Bike Rider</option>
-            </select>
-          </div>
-
-          <button type="submit" class="btn-red" id="authBtn">Get Started</button>
-        </form>
+        <button class="btn" id="reqBtn" onclick="requestRide()">Request Keke</button>
       </div>
     </section>
 
-    <!-- ================= TOP BAR ================= -->
-    <header class="top-bar" id="topBar" style="display: none;">
-      <div class="top-title">
-        <h2>One Drive</h2>
-        <span>Sinkor, Monrovia</span>
-      </div>
-      <div class="live-pill">
-        <span class="pulse-dot"></span>
-        <span id="nearbyBadge">14 Nearby</span>
-      </div>
-    </header>
-
-    <!-- ================= 2. HOME SCREEN ================= -->
-    <section id="homeScreen" class="screen">
-      <div id="mapContainer"></div>
-
-      <div class="booking-panel">
-        <!-- Active Ride Status -->
-        <div class="active-ride-box" id="activeRideBox">
-          <div class="driver-row">
-            <strong id="rideStatusTitle">🛺 Keke En Route (3 mins)</strong>
-            <button class="btn-cancel" onclick="cancelRide()">Cancel</button>
-          </div>
-          <p style="font-size: 0.82rem; color: var(--text);" id="rideDriverInfo">
-            Driver: Musa Kamara • Plate: OD-402 • Est: 250 LRD
-          </p>
-        </div>
-
-        <!-- Pickup & Destination -->
-        <div class="route-inputs">
-          <div class="route-row">
-            <span class="dot-pickup"></span>
-            <input type="text" id="pickupInput" value="Tubman Blvd, Sinkor" placeholder="Pickup location" />
-          </div>
-          <div class="route-row">
-            <span class="dot-drop"></span>
-            <input type="text" id="dropInput" value="Broad Street, Central Monrovia" placeholder="Where to?" />
-          </div>
-        </div>
-
-        <div class="section-heading">Choose Ride Type</div>
-
-        <div class="ride-list">
-          <div class="ride-card selected" onclick="selectRide(this, 'Keke', '250 LRD', '🛺', 9)">
-            <span class="ride-icon">🛺</span>
-            <span class="ride-name">Keke</span>
-            <span class="ride-price">250 LRD</span>
-          </div>
-          <div class="ride-card" onclick="selectRide(this, 'Taxi', '400 LRD', '🚕', 5)">
-            <span class="ride-icon">🚕</span>
-            <span class="ride-name">Taxi</span>
-            <span class="ride-price">400 LRD</span>
-          </div>
-          <div class="ride-card" onclick="selectRide(this, 'Bike', '150 LRD', '🏍️', 12)">
-            <span class="ride-icon">🏍️</span>
-            <span class="ride-name">Bike</span>
-            <span class="ride-price">150 LRD</span>
-          </div>
-          <div class="ride-card" onclick="selectRide(this, 'Bus', '100 LRD', '🚌', 4)">
-            <span class="ride-icon">🚌</span>
-            <span class="ride-name">Bus</span>
-            <span class="ride-price">100 LRD</span>
-          </div>
-          <div class="ride-card" onclick="selectRide(this, 'People', 'Share', '🚶', 18)">
-            <span class="ride-icon">🚶</span>
-            <span class="ride-name">People</span>
-            <span class="ride-price">Carpool</span>
-          </div>
-          <div class="ride-card" onclick="selectRide(this, 'Delivery', '300 LRD', '📦', 6)">
-            <span class="ride-icon">📦</span>
-            <span class="ride-name">Parcel</span>
-            <span class="ride-price">300 LRD</span>
-          </div>
-        </div>
-
-        <button class="btn-red" id="requestBtn" onclick="requestRide()">Request Keke • 250 LRD</button>
+    <!-- Alerts -->
+    <section id="alerts" class="screen pad">
+      <h3 style="margin-bottom:12px">Alerts</h3>
+      <div id="alertList">
+        <div class="alert"><b>🛺 Keke Nearby</b><p style="color:var(--muted)">Drivers active near Tubman Blvd.</p></div>
+        <div class="alert"><b>📍 Location Synced</b><p style="color:var(--muted)">Live GPS pin is ready.</p></div>
       </div>
     </section>
 
-    <!-- ================= 3. NOTIFICATIONS SCREEN ================= -->
-    <section id="notifScreen" class="screen">
-      <div class="content-pad" id="notifList">
-        <div class="section-heading">Recent Alerts</div>
-
-        <div class="notif-card unread">
-          <div class="notif-badge">🛺</div>
-          <div class="notif-body">
-            <h4>Keke Drivers Nearby</h4>
-            <p>9 Keke riders are active along Tubman Boulevard right now.</p>
-            <span class="notif-time">Just now</span>
-          </div>
-        </div>
-
-        <div class="notif-card">
-          <div class="notif-badge">🎁</div>
-          <div class="notif-body">
-            <h4>20% Off Weekend Rides</h4>
-            <p>Use One Drive for your next 3 trips in Sinkor or Congo Town.</p>
-            <span class="notif-time">2 hours ago</span>
-          </div>
-        </div>
-
-        <div class="notif-card">
-          <div class="notif-badge">📍</div>
-          <div class="notif-body">
-            <h4>GPS Location Verified</h4>
-            <p>Your pickup accuracy has been updated for faster driver arrival.</p>
-            <span class="notif-time">Yesterday</span>
-          </div>
-        </div>
+    <!-- Profile -->
+    <section id="profile" class="screen pad">
+      <div class="profile-box">
+        <div class="avatar" id="avatar">U</div>
+        <div><h3 id="pName">User</h3><p id="pEmail" style="font-size:.85rem;opacity:.9"></p><small id="pRole"></small></div>
       </div>
+      <button class="btn btn-outline" onclick="logout()">Log Out ➔</button>
     </section>
 
-    <!-- ================= 4. PROFILE SCREEN ================= -->
-    <section id="profileScreen" class="screen">
-      <div class="content-pad">
-        <div class="profile-hero">
-          <div class="profile-avatar" id="profileInitial">S</div>
-          <div class="profile-meta">
-            <h3 id="profileName">Samuel Kollie</h3>
-            <p id="profileEmail">samuel@onedrive.lr</p>
-            <span class="role-chip" id="profileRole">Passenger</span>
-          </div>
-        </div>
+    <nav id="nav">
+      <button class="active" onclick="tab('home',this)">🗺️<br>Home</button>
+      <button onclick="tab('alerts',this)">🔔<br>Alerts</button>
+      <button onclick="tab('profile',this)">👤<br>Profile</button>
+    </nav>
+  </div>
 
-        <div class="stat-row">
-          <div class="stat-box">
-            <strong id="tripCount">14</strong>
-            <span>Trips</span>
-          </div>
-          <div class="stat-box">
-            <strong>4.9 ★</strong>
-            <span>Rating</span>
-          </div>
-          <div class="stat-box">
-            <strong>LRD</strong>
-            <span>Currency</span>
-          </div>
-        </div>
+  <script>
+    let signup = true, vehicle = "Keke", map;
+    const $ = id => document.getElementById(id);
 
-        <div class="section-heading">Account & Saved Places</div>
+    function toggleAuth() {
+      signup = !signup;
+      $("nameIn").style.display = $("roleIn").style.display = signup ? "block" : "none";
+      $("nameIn").required = signup;
+      $("authBtn").textContent = signup ? "Sign Up" : "Log In";
+      $("authHint").textContent = signup ? "Already have an account?" : "New to One Drive?";
+      $("authMode").textContent = signup ? "Log In" : "Sign Up";
+    }
 
-        <div class="menu-item">
-          <span>🏠 Home Address</span>
-          <span style="color: var(--muted); font-size: 0.82rem;">12th Street, Sinkor</span>
-        </div>
-        <div class="menu-item">
-          <span>💼 Work / School</span>
-          <span style="color: var(--muted); font-size: 0.82rem;">Capitol Hill</span>
-        </div>
-        <div class="menu-item">
-  
+    function login(e) {
+      e.preventDefault();
+      const name = $("nameIn").value.trim() || "One Drive User";
+      $("pName").textContent = name;
+      $("pEmail").textContent = $("emailIn").value;
+      $("pRole").textContent = $("roleIn").value;
+      $("avatar").textContent = name[0].toUpperCase();
+      $("auth").classList.remove("active");
+      $("home").classList.add("active");
+      $("topBar").style.display = "flex";
+      $("nav").classList.add("show");
+      if (!map) {
+        map = L.map("map", { zoomControl: false }).setView([6.2907, -10.7605], 15);
+        L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png").addTo(map);
+        L.marker([6.2907, -10.7605]).addTo(map).bindPopup("📍 You").openPopup();
+      }
+    }
+
+    function tab(id, btn) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      $(id).classList.add("active");
+      btn.classList.add("active");
+      if (id === "home" && map) setTimeout(() => map.invalidateSize(), 100);
+    }
+
+    function pick(el, name, count) {
+      document.querySelectorAll(".ride").forEach(r => r.classList.remove("active"));
+      el.classList.add("active");
+      vehicle = name;
+      $("nearby").textContent = `● ${count} Nearby`;
+      $("reqBtn").textContent = `Request ${name}`;
+    }
+
+    function requestRide() {
+      const dest = $("drop").value.trim() || "your destination";
+      $("statusText").innerHTML = `<b>${vehicle} requested</b><br>Heading to ${dest}`;
+      $("rideStatus").classList.add("show");
+      $("alertList").insertAdjacentHTML("afterbegin", `<div class="alert"><b>${vehicle} Requested</b><p style="color:var(--muted)">Route set to ${dest}.</p></div>`);
+    }
+
+    function cancelRide() { $("rideStatus").classList.remove("show"); }
+
+    function logout() {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      $("auth").classList.add("active");
+      $("topBar").style.display = "none";
+      $("nav").classList.remove("show");
+    }
+  </script>
+</body>
+</html>
