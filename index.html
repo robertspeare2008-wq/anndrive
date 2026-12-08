@@ -16,7 +16,7 @@ label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{
 .btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:700;margin-top:10px;cursor:pointer}.btn-p{background:#0E7A3D;color:#fff}.btn-g{background:#fff;border:1px solid #D1D5DB}.btn-d{background:#0F172A;color:#fff}
 .pass{position:relative}.pass input{padding-right:40px}.eye{position:absolute;right:10px;top:50%;margin-top:-10px;background:none;border:0}
 .c{text-align:center;margin-top:8px;font-size:13px}.c b{color:#0E7A3D;cursor:pointer}
-#map{height:360px;border-radius:12px;margin-top:10px;z-index:1;border:1px solid #E2E8F0}
+#map{height:380px;border-radius:12px;margin-top:10px;z-index:1;border:1px solid #E2E8F0}
 .tabs{display:flex;gap:5px;margin-top:10px}.tabs button{padding:8px 11px;border-radius:20px;border:1px solid #D1D5DB;background:#fff;font-size:12px}.tabs button.on{background:#0F172A;color:#fff}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:none;justify-content:space-around;padding:10px 0 16px;border-top:1px solid #E2E8F0;z-index:1000}.bottom.show{display:flex}.bottom div{font-size:11px;color:#64748B}.bottom .on{color:#0E7A3D;font-weight:800}
 .card{background:#fff;border-radius:10px;padding:10px;margin-top:8px;display:flex;gap:10px;align-items:center}.card img{width:48px;height:48px;border-radius:8px;object-fit:cover}
@@ -30,35 +30,33 @@ label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{
 <div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill">Paynesville</div></div>
 <div id="autoMsg" style="display:none;background:#F0FDF4;padding:10px;border-radius:10px;font-size:13px;text-align:center;margin-top:10px">✅ Already logged in. Going to Map...</div>
 <button class="btn btn-d" id="installBtn" onclick="installApp()" style="display:none">📱 Add to Home Screen</button>
-<div class="box" style="background:#FFFBEB"><b>⚠️ Already signed up? DO NOT signup again.</b><p style="font-size:12px;color:#64748B;margin-top:4px">If it says "Already signed up", your account EXISTS. Go to Log In below. If you forgot password, tap Forgot Password.</p></div>
+<div class="box" style="background:#FFFBEB"><b>Already signed up? Do NOT signup again.</b><p style="font-size:12px;color:#64748B">Use Log In below with SAME password. If forgot, tap Forgot Password.</p></div>
 <label>Name</label><input id="n" placeholder="Jonathan Speare">
-<label>Email - Use ONE email only</label><input id="e" placeholder="spearejonathan6@gmail.com">
+<label>Email - ONE email only</label><input id="e" placeholder="spearejonathan6@gmail.com">
 <label>Password e.g. Jonathan123</label><div class="pass"><input id="p" type="password" placeholder="Jonathan123"><button class="eye" onclick="eye('p',this)">👁</button></div>
 <label>Type</label><select id="t"><option>Passenger</option><option>Driver</option></select>
 <label>Vehicle</label><select id="v"><option>Keke</option><option>Taxi</option><option>Bike</option><option>Bus</option><option>Other</option></select>
-<button class="btn btn-p" onclick="signup()">Create Account - ONE TIME ONLY</button>
+<button class="btn btn-p" onclick="signup()">Create Account - ONE TIME</button>
 <div id="m1"></div>
-<div class="box"><b>Log In - Use the SAME password you signed up with</b><label>Email</label><input id="le" placeholder="Email"><label>Password</label><div class="pass"><input id="lp" type="password" placeholder="Password"><button class="eye" onclick="eye('lp',this)">👁</button></div>
+<div class="box"><b>Log In</b><label>Email</label><input id="le" placeholder="Email"><label>Password</label><div class="pass"><input id="lp" type="password" placeholder="Password"><button class="eye" onclick="eye('lp',this)">👁</button></div>
 <button class="btn btn-p" onclick="login('le','lp','m2')">Log In</button>
-<button class="btn btn-g" onclick="resetPass()">Forgot Password? Send Reset Link to Email</button>
-<div id="m2"></div><p id="savedEmail" style="font-size:12px;color:#64748B;text-align:center;margin-top:6px"></p></div>
+<button class="btn btn-g" onclick="resetPass()">Forgot Password? Send Reset Link</button><div id="m2"></div></div>
 </div>
 <div id="pLogin" class="page">
 <div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill">Log In</div></div>
 <label>Email</label><input id="le2" placeholder="Email">
 <label>Password</label><div class="pass"><input id="lp2" type="password" placeholder="Password"><button class="eye" onclick="eye('lp2',this)">👁</button></div>
 <button class="btn btn-p" onclick="login('le2','lp2','m3')">Log In</button>
-<button class="btn btn-g" onclick="resetPass2()">Forgot Password? Reset</button>
+<button class="btn btn-g" onclick="resetPass2()">Forgot Password</button>
 <button class="btn btn-g" onclick="show('p1')">Back</button><div id="m3"></div>
 </div>
 <div id="pMap" class="page">
 <div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill" id="liveCount">0 nearby</div></div>
 <p style="font-size:12px;color:#64748B;margin-top:6px">Hello, <b id="topN">-</b> • <span id="topE">-</span> • <span id="zoneBadge">Visible</span></p>
-<p id="locMsg" style="font-size:13px;background:#FFFBEB;padding:10px;border-radius:10px;margin-top:10px;text-align:center">📍 Waiting for your real location...<br><small style="color:#64748B">Go outside. No dot until GPS is real.</small></p>
-<button class="btn btn-g" style="padding:8px;font-size:12px" onclick="centerMe()">📍 Center on Me</button>
+<p id="locMsg" style="font-size:13px;background:#FFFBEB;padding:10px;border-radius:10px;margin-top:10px;text-align:center">📍 Waiting for real location... Go outside.</p>
 <div class="tabs"><button class="on" id="bO" onclick="chg('osm')">🗺️ OpenStreet</button><button id="bS" onclick="chg('sat')">🛰️ Satellite</button><button id="bV" onclick="chg('std')">🌍 Standard Map</button></div>
 <div id="map"></div>
-<p style="font-size:11px;color:#64748B;margin-top:6px">Blue — You • White — Real people • Ghost — Hidden • Home — Hidden at home</p>
+<p style="font-size:11px;color:#64748B;margin-top:6px">Blue — You • White — Real people</p>
 <div id="liveList"></div><p id="noLive" style="font-size:12px;color:#64748B;text-align:center;margin-top:10px">No one else online yet.</p>
 </div>
 <div id="pProf" class="page">
@@ -81,11 +79,11 @@ label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{
 var db=null;try{db=supabase.createClient("https://kdwceoekajxqtbidkckp.supabase.co","sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa")}catch(e){}
 var cur=null,curName="",curEmail="",homeLat=null,homeLng=null,homeOn=false,ghostOn=false,lat=null,lng=null,stableLat=0,stableLng=0,hist=[],deferred=null,hasRealGPS=false;
 try{var h=JSON.parse(localStorage.getItem('anndrive_home')||'null');if(h){homeLat=h.lat;homeLng=h.lng;homeOn=h.on}}catch(e){}
-try{var sv=localStorage.getItem('anndrive_email');if(sv){document.getElementById('e').value=sv;document.getElementById('le').value=sv;document.getElementById('le2').value=sv;document.getElementById('savedEmail').innerText='Your saved email: '+sv+' — Use this one, do not make new.'}}catch(e){}
+try{var sv=localStorage.getItem('anndrive_email');if(sv){document.getElementById('e').value=sv;document.getElementById('le').value=sv;document.getElementById('le2').value=sv}}catch(e){}
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;var b=document.getElementById('installBtn');if(b)b.style.display='block'});
 function installApp(){if(deferred)deferred.prompt();else alert('Chrome > 3 dots > Add to Home Screen')}
 function show(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.getElementById(id).classList.add('active');setTimeout(function(){if(window.map)map.invalidateSize()},300)}
-function eye(id,b){var i=document.getElementById(id);i.type=i.type==="password"?"text":"password";if(b)b.innerText=i.type==="password"?"👁":"🙈"}
+function eye(id,b){var i=document.getElementById(id);i.type=i.type==="password"?"text":"password"}
 function isEmail(e){return e&&e.indexOf('@')>0&&e.indexOf('.')>e.indexOf('@')+1}
 function isStrong(p){return p&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/[0-9]/.test(p)&&p.length>=6}
 function setP(n,e,t){curName=n;curEmail=e;document.getElementById('pn').value=n;document.getElementById('pe').value=e;document.getElementById('pt').value=t||'';document.getElementById('topE').innerText=e;document.getElementById('topN').innerText=n;document.getElementById('wel').innerText='Welcome '+n;try{localStorage.setItem('anndrive_email',e)}catch(e){}}
@@ -95,14 +93,14 @@ function inHome(){return homeOn&&homeLat&&homeLng&&lat&&dist(lat,lng,homeLat,hom
 function badge(){var z=document.getElementById('zoneBadge');z.innerText=ghostOn?'Ghost — Hidden':inHome()?'Home — Hidden':'Visible'}
 function togGhost(){ghostOn=!ghostOn;document.getElementById('gs').classList.toggle('on',ghostOn);document.getElementById('ghostInfo').innerText=ghostOn?'On':'Off';if(window.ym)ym.setOpacity(ghostOn?0:1);badge();sendLoc()}
 function togHome(){homeOn=!homeOn;document.getElementById('hs').classList.toggle('on',homeOn);try{localStorage.setItem('anndrive_home',JSON.stringify({lat:homeLat,lng:homeLng,on:homeOn}))}catch(e){}badge();sendLoc()}
-function setHome(){if(!lat){alert('Wait for real GPS');return}homeLat=lat;homeLng=lng;homeOn=true;document.getElementById('hs').classList.add('on');document.getElementById('homeInfo').innerText='On';try{localStorage.setItem('anndrive_home',JSON.stringify({lat:homeLat,lng:homeLng,on:true}))}catch(e){}if(window.homeMarker)map.removeLayer(homeMarker);homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);badge();sendLoc()}
+function setHome(){if(!lat){alert('Wait for real GPS outside');return}homeLat=lat;homeLng=lng;homeOn=true;document.getElementById('hs').classList.add('on');document.getElementById('homeInfo').innerText='On';try{localStorage.setItem('anndrive_home',JSON.stringify({lat:homeLat,lng:homeLng,on:true}))}catch(e){}if(window.homeMarker)map.removeLayer(homeMarker);homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);badge();sendLoc()}
 function centerMe(){if(window.map&&lat)map.setView([lat,lng],16)}
 async function checkLogin(){if(!db)return;try{var r=await db.auth.getSession();if(r.data&&r.data.session&&r.data.session.user){var u=r.data.session.user;cur=u.id;var n=(u.user_metadata&&u.user_metadata.full_name)||u.email;setP(n,u.email,'');document.getElementById('autoMsg').style.display='block';document.getElementById('bot').classList.add('show');setTimeout(function(){show('pMap');init()},800)}}catch(e){}}
 checkLogin();
-async function signup(){var n=document.getElementById('n').value.trim(),e=document.getElementById('e').value.trim().toLowerCase(),p=document.getElementById('p').value,t=document.getElementById('t').value,v=document.getElementById('v').value,m=document.getElementById('m1');if(!n){m.innerHTML='<div class="msg err">Enter name</div>';return}if(!isEmail(e)){m.innerHTML='<div class="msg err">Enter email</div>';return}if(!isStrong(p)){m.innerHTML='<div class="msg err">Password like Jonathan123</div>';return}m.innerHTML='<div class="msg">Saving...</div>';if(db){try{var r=await db.auth.signUp({email:e,password:p,options:{data:{full_name:n}}});if(r.error){if(r.error.message.toLowerCase().includes('already')){m.innerHTML='<div class="msg err">✅ Already exists! Scroll down to Log In and use SAME password. Do NOT signup again.</div>';try{localStorage.setItem('anndrive_email',e)}catch(e){}document.getElementById('le').value=e;document.getElementById('savedEmail').innerText='Your account exists: '+e+' — Use Log In below.';return}if(r.error.message.toLowerCase().includes('rate')){m.innerHTML='<div class="msg err">Rate limit. WAIT 1 HOUR.</div>';return}m.innerHTML='<div class="msg err">'+r.error.message+'</div>';return}var uid=r.data.user.id;cur=uid;await db.from('profiles').insert({id:uid,email:e,full_name:n,role:t,vehicle:v,profile_complete:60})}catch(e){m.innerHTML='<div class="msg err">'+e.message+'</div>';return}}m.innerHTML='<div class="msg ok">✅ Created! Going to Map...</div>';setP(n,e,t);document.getElementById('bot').classList.add('show');setTimeout(function(){show('pMap');init()},800)}
-async function login(eId,pId,mId){var e=document.getElementById(eId).value.trim().toLowerCase(),p=document.getElementById(pId).value,m=document.getElementById(mId);if(!e||!p){m.innerHTML='<div class="msg err">Enter email + password</div>';return}m.innerHTML='<div class="msg">Logging in...</div>';if(db){var r=await db.auth.signInWithPassword({email:e,password:p});if(!r.error){var n=(r.data.user.user_metadata&&r.data.user.user_metadata.full_name)||e;cur=r.data.user.id;setP(n,e,'');m.innerHTML='<div class="msg ok">✅ Welcome '+n+'</div>';document.getElementById('bot').classList.add('show');show('pMap');init();return}else{var msg=r.error.message;if(msg.toLowerCase().includes('invalid')){m.innerHTML='<div class="msg err">Invalid: Wrong password for '+e+'.<br>Tap 👁️ to check password. Tap Forgot Password to reset to Jonathan123.<br>Do NOT signup again.</div>';return}if(msg.toLowerCase().includes('confirm')){m.innerHTML='<div class="msg err">Email not confirmed. Turn OFF Confirm Email in Dashboard.</div>';return}m.innerHTML='<div class="msg err">'+msg+'</div>'}}}
-async function resetPass(){var e=document.getElementById('le').value.trim()||document.getElementById('e').value.trim();if(!e){alert('Enter email first');return}if(db){var r=await db.auth.resetPasswordForEmail(e);alert(r.error?r.error.message:'✅ Reset link sent to '+e+' — Check Gmail + Spam. Set new password to Jonathan123, then Log In.')}}
-async function resetPass2(){var e=document.getElementById('le2').value.trim();if(!e){alert('Enter email');return}if(db){var r=await db.auth.resetPasswordForEmail(e);alert(r.error?r.error.message:'✅ Reset sent to '+e)}}
+async function signup(){var n=document.getElementById('n').value.trim(),e=document.getElementById('e').value.trim().toLowerCase(),p=document.getElementById('p').value,t=document.getElementById('t').value,v=document.getElementById('v').value,m=document.getElementById('m1');if(!n){m.innerHTML='<div class="msg err">Enter name</div>';return}if(!isEmail(e)){m.innerHTML='<div class="msg err">Enter email</div>';return}if(!isStrong(p)){m.innerHTML='<div class="msg err">Password like Jonathan123</div>';return}m.innerHTML='<div class="msg">Saving...</div>';if(db){try{var r=await db.auth.signUp({email:e,password:p,options:{data:{full_name:n}}});if(r.error){if(r.error.message.toLowerCase().includes('already')){m.innerHTML='<div class="msg err">Already exists! Use Log In below.</div>';return}m.innerHTML='<div class="msg err">'+r.error.message+'</div>';return}var uid=r.data.user.id;cur=uid;await db.from('profiles').insert({id:uid,email:e,full_name:n,role:t,vehicle:v,profile_complete:60})}catch(e){m.innerHTML='<div class="msg err">'+e.message+'</div>';return}}m.innerHTML='<div class="msg ok">✅ Created! Going to Map...</div>';setP(n,e,t);document.getElementById('bot').classList.add('show');setTimeout(function(){show('pMap');init()},800)}
+async function login(eId,pId,mId){var e=document.getElementById(eId).value.trim().toLowerCase(),p=document.getElementById(pId).value,m=document.getElementById(mId);if(db){var r=await db.auth.signInWithPassword({email:e,password:p});if(!r.error){var n=(r.data.user.user_metadata&&r.data.user.user_metadata.full_name)||e;cur=r.data.user.id;setP(n,e,'');document.getElementById('bot').classList.add('show');show('pMap');init();return}else{m.innerHTML='<div class="msg err">'+r.error.message+' — Tap Forgot Password to reset to Jonathan123</div>'}}}
+async function resetPass(){var e=document.getElementById('le').value.trim()||document.getElementById('e').value.trim();if(!e){alert('Enter email');return}if(db){var r=await db.auth.resetPasswordForEmail(e);alert(r.error?r.error.message:'Reset sent to '+e+' — Check Gmail + Spam')}}
+async function resetPass2(){var e=document.getElementById('le2').value.trim();if(db){var r=await db.auth.resetPasswordForEmail(e);alert(r.error?r.error.message:'Reset sent')}}
 async function saveName(){var n=document.getElementById('pn').value,m=document.getElementById('pm');if(db){try{var u=await db.auth.getUser();if(u.data&&u.data.user){var r=await db.from('profiles').upsert({id:u.data.user.id,email:u.data.user.email,full_name:n,profile_complete:100});if(!r.error){m.innerHTML='<div class="msg ok">Saved</div>';curName=n;return}}}catch(e){}}alert('Saved')}
 function logout(){if(db)try{db.auth.signOut()}catch(e){}cur=null;document.getElementById('bot').classList.remove('show');show('p1')}
 var map,ym,layer,liveM={},homeMarker=null,centered=false;
