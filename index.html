@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anndrive</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E7A3D">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -11,13 +13,12 @@
 body{background:#F4F6F8;color:#0F172A}.page{display:none;padding:14px;padding-bottom:90px;max-width:480px;margin:auto}.page.active{display:block}
 .hdr{display:flex;justify-content:space-between}.logo{font-weight:900;font-size:22px}.logo span{color:#0E7A3D}.pill{font-size:11px;background:#E8F5EE;color:#0E7A3D;padding:6px 10px;border-radius:20px;font-weight:700}
 label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{width:100%;padding:11px;border:1px solid #D1D5DB;border-radius:10px;margin-top:4px;background:#fff}
-.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:700;margin-top:10px;cursor:pointer}.btn-p{background:#0E7A3D;color:#fff}.btn-g{background:#fff;border:1px solid #D1D5DB}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:700;margin-top:10px;cursor:pointer}.btn-p{background:#0E7A3D;color:#fff}.btn-g{background:#fff;border:1px solid #D1D5DB}.btn-d{background:#0F172A;color:#fff}
 .pass{position:relative}.pass input{padding-right:40px}.eye{position:absolute;right:10px;top:50%;margin-top:-10px;background:none;border:0}
 .c{text-align:center;margin-top:8px;font-size:13px}.c b{color:#0E7A3D;cursor:pointer}
 #map{height:340px;border-radius:12px;margin-top:10px;z-index:1;border:1px solid #E2E8F0}
-.gpsbox{background:#0F172A;color:#fff;border-radius:12px;padding:12px;margin-top:10px}
-.gpsbox b{font-size:16px}.gpsbox small{color:#94A3B8}.gpsrow{display:flex;justify-content:space-between;margin-top:6px;font-size:12px}
-.good{color:#4ADE80}.weak{color:#FBBF24}.bad{color:#F87171}
+.tabs{display:flex;gap:5px;margin-top:10px}.tabs button{padding:8px 11px;border-radius:20px;border:1px solid #D1D5DB;background:#fff;font-size:12px}.tabs button.on{background:#0F172A;color:#fff}
+.gpsbox{background:#0F172A;color:#fff;border-radius:12px;padding:12px;margin-top:10px}.gpsrow{display:flex;justify-content:space-between;margin-top:6px;font-size:12px}.good{color:#4ADE80}.weak{color:#FBBF24}.bad{color:#F87171}
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:none;justify-content:space-around;padding:10px 0 16px;border-top:1px solid #E2E8F0;z-index:1000}.bottom.show{display:flex}.bottom div{font-size:11px;color:#64748B}.bottom .on{color:#0E7A3D;font-weight:800}
 .card{background:#fff;border-radius:10px;padding:10px;margin-top:8px;display:flex;gap:10px;align-items:center}.card img{width:48px;height:48px;border-radius:8px;object-fit:cover}
 .av{width:80px;height:80px;border-radius:50%;object-fit:cover;cursor:pointer}
@@ -28,6 +29,8 @@ label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{
 <body>
 <div id="p1" class="page active">
 <div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill">Paynesville</div></div>
+<button class="btn btn-d" id="installBtn" onclick="installApp()" style="display:none">📱 Add Anndrive to Home Screen</button>
+<p style="font-size:12px;color:#64748B;margin-top:6px" id="installHint">Tip: Chrome > 3 dots > Add to Home Screen</p>
 <label>Name</label><input id="n" placeholder="Jonathan Speare">
 <label>Email</label><input id="e" placeholder="jonathan@gmail.com">
 <label>Password e.g. Jonathan123</label><div class="pass"><input id="p" type="password" placeholder="Jonathan123"><button class="eye" onclick="eye('p',this)">👁</button></div>
@@ -48,17 +51,11 @@ label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{
 <div id="pMap" class="page">
 <div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill" id="liveCount">0 nearby</div></div>
 <p style="font-size:12px;color:#64748B;margin-top:6px">Hello, <b id="topN">-</b> • <span id="topE">-</span></p>
-<div class="gpsbox">
-<div style="display:flex;justify-content:space-between;align-items:center"><b id="gpsStatus">📍 Locating...</b><span id="gpsDot" style="font-size:22px">🔴</span></div>
-<div class="gpsrow"><span>Latitude</span><b id="gpsLat">-</b></div>
-<div class="gpsrow"><span>Longitude</span><b id="gpsLng">-</b></div>
-<div class="gpsrow"><span>Accuracy</span><b id="gpsAcc">-</b></div>
-<div class="gpsrow"><span>People nearby</span><b id="gpsPeople">0</b></div>
-<div class="gpsrow"><span>Your status</span><b id="zoneBadge">Visible</b></div>
-<small id="gpsHint">Go outside for good GPS. Inside = weak.</small>
-</div>
+<button class="btn btn-d" id="installBtn2" onclick="installApp()" style="display:none">📱 Add to Home Screen</button>
+<div class="gpsbox"><div style="display:flex;justify-content:space-between"><b id="gpsStatus">📍 Locating...</b><span id="gpsDot">🔴</span></div><div class="gpsrow"><span>Latitude</span><b id="gpsLat">-</b></div><div class="gpsrow"><span>Longitude</span><b id="gpsLng">-</b></div><div class="gpsrow"><span>Accuracy</span><b id="gpsAcc">-</b></div><div class="gpsrow"><span>People nearby</span><b id="gpsPeople">0</b></div><div class="gpsrow"><span>Status</span><b id="zoneBadge">Visible</b></div><small id="gpsHint" style="color:#94A3B8">Go outside for good GPS.</small></div>
 <button class="btn btn-g" style="padding:8px;font-size:12px" onclick="freeze()">🛑 Freeze Dot if jumping</button>
 <button class="btn btn-g" style="padding:8px;font-size:12px" onclick="centerMe()">📍 Center on Me</button>
+<div class="tabs"><button class="on" id="bO" onclick="chg('osm')">🗺️ OpenStreet</button><button id="bS" onclick="chg('sat')">🛰️ Satellite</button><button id="bV" onclick="chg('std')">🌍 Standard Map</button></div>
 <div id="map"></div>
 <p style="font-size:11px;color:#64748B;margin-top:6px">Blue — You • White — Real people • Ghost — Hidden • Home — Hidden at home</p>
 <div id="liveList"></div><p id="noLive" style="font-size:12px;color:#64748B;text-align:center;margin-top:10px">No one else online yet.</p>
@@ -81,8 +78,10 @@ label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{
 <div id="bot" class="bottom"><div class="on" onclick="show('pMap')">Map</div><div onclick="show('pNot')">Notifications</div><div onclick="show('pProf')">Profile</div></div>
 <script>
 var db=null;try{db=supabase.createClient("https://kdwceoekajxqtbidkckp.supabase.co","sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa")}catch(e){}
-var cur=null,curName="",curEmail="",homeLat=null,homeLng=null,homeOn=false,ghostOn=false,frozen=false,stableLat=0,stableLng=0,hist=[];
+var cur=null,curName="",curEmail="",homeLat=null,homeLng=null,homeOn=false,ghostOn=false,frozen=false,stableLat=0,stableLng=0,hist=[],deferred=null;
 try{var h=JSON.parse(localStorage.getItem('anndrive_home')||'null');if(h){homeLat=h.lat;homeLng=h.lng;homeOn=h.on}}catch(e){}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;var b1=document.getElementById('installBtn'),b2=document.getElementById('installBtn2');if(b1)b1.style.display='block';if(b2)b2.style.display='block';document.getElementById('installHint').innerText='Tap Add to Home Screen button above';});
+function installApp(){if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null})}else{alert('Tap Chrome 3 dots (top right) > Add to Home Screen > Install')}}
 function show(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.getElementById(id).classList.add('active');setTimeout(function(){if(window.map)map.invalidateSize()},300)}
 function eye(id,b){var i=document.getElementById(id);i.type=i.type==="password"?"text":"password"}
 function isEmail(e){return e&&e.indexOf('@')>0&&e.indexOf('.')>e.indexOf('@')+1}
@@ -92,20 +91,21 @@ function changePic(i){if(i.files&&i.files[0]){var r=new FileReader();r.onload=fu
 function dist(a,b,c,d){var R=6371000,rad=Math.PI/180,x=(c-a)*rad,y=(d-b)*rad,s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(s))}
 function inHome(){return homeOn&&homeLat&&homeLng&&dist(lat,lng,homeLat,homeLng)<100}
 function badge(){var z=document.getElementById('zoneBadge');z.innerText=ghostOn?'Ghost — Hidden':inHome()?'Home — Hidden':'Visible'}
-function updateGPSBox(status,acc,cls){document.getElementById('gpsStatus').innerText=status;document.getElementById('gpsStatus').className=cls;document.getElementById('gpsLat').innerText=lat.toFixed(5);document.getElementById('gpsLng').innerText=lng.toFixed(5);document.getElementById('gpsAcc').innerText=Math.round(acc)+'m';document.getElementById('gpsAcc').className=cls;document.getElementById('gpsDot').innerText=cls==='good'?'🟢':cls==='weak'?'🟡':'🔴'}
+function updateGPSBox(s,acc,cls){document.getElementById('gpsStatus').innerText=s;document.getElementById('gpsStatus').className=cls;document.getElementById('gpsLat').innerText=lat.toFixed(5);document.getElementById('gpsLng').innerText=lng.toFixed(5);document.getElementById('gpsAcc').innerText=Math.round(acc)+'m';document.getElementById('gpsAcc').className=cls;document.getElementById('gpsDot').innerText=cls==='good'?'🟢':cls==='weak'?'🟡':'🔴'}
 function togGhost(){ghostOn=!ghostOn;document.getElementById('gs').classList.toggle('on',ghostOn);document.getElementById('ghostInfo').innerText=ghostOn?'On':'Off';if(window.ym)ym.setOpacity(ghostOn?0:1);badge();sendLoc()}
 function togHome(){homeOn=!homeOn;document.getElementById('hs').classList.toggle('on',homeOn);try{localStorage.setItem('anndrive_home',JSON.stringify({lat:homeLat,lng:homeLng,on:homeOn}))}catch(e){}badge();sendLoc()}
-function setHome(){homeLat=lat;homeLng=lng;homeOn=true;document.getElementById('hs').classList.add('on');document.getElementById('homeInfo').innerText='On — Home set';try{localStorage.setItem('anndrive_home',JSON.stringify({lat:homeLat,lng:homeLng,on:true}))}catch(e){}if(window.homeMarker)map.removeLayer(homeMarker);homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);badge();sendLoc()}
+function setHome(){homeLat=lat;homeLng=lng;homeOn=true;document.getElementById('hs').classList.add('on');document.getElementById('homeInfo').innerText='On';try{localStorage.setItem('anndrive_home',JSON.stringify({lat:homeLat,lng:homeLng,on:true}))}catch(e){}if(window.homeMarker)map.removeLayer(homeMarker);homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);badge();sendLoc()}
 function centerMe(){if(window.map)map.setView([lat,lng],16)}
-function freeze(){frozen=!frozen;alert(frozen?'Frozen — Dot locked':'Unfrozen')}
+function freeze(){frozen=!frozen;alert(frozen?'Frozen — Locked':'Unfrozen')}
 async function signup(){var n=document.getElementById('n').value.trim(),e=document.getElementById('e').value.trim().toLowerCase(),p=document.getElementById('p').value,t=document.getElementById('t').value,v=document.getElementById('v').value,m=document.getElementById('m1');if(!n){m.innerHTML='<div class="msg err">Enter name</div>';return}if(!isEmail(e)){m.innerHTML='<div class="msg err">Enter email</div>';return}if(!isStrong(p)){m.innerHTML='<div class="msg err">Password like Jonathan123</div>';return}m.innerHTML='<div class="msg">Saving...</div>';if(db){try{var r=await db.auth.signUp({email:e,password:p,options:{data:{full_name:n}}});if(r.error){m.innerHTML='<div class="msg err">'+r.error.message+'</div>';return}var uid=r.data.user.id;cur=uid;await db.from('profiles').insert({id:uid,email:e,full_name:n,role:t,vehicle:v,profile_complete:60})}catch(e){m.innerHTML='<div class="msg err">'+e.message+'</div>';return}}m.innerHTML='<div class="msg ok">✅ Created! Log In now.</div>';setP(n,e,t);document.getElementById('bot').classList.add('show');setTimeout(function(){show('pMap');init()},800)}
 async function login(eId,pId,mId){var e=document.getElementById(eId).value.trim().toLowerCase(),p=document.getElementById(pId).value,m=document.getElementById(mId);if(db){var r=await db.auth.signInWithPassword({email:e,password:p});if(!r.error){var n=(r.data.user.user_metadata&&r.data.user.user_metadata.full_name)||e;cur=r.data.user.id;setP(n,e,'');document.getElementById('bot').classList.add('show');show('pMap');init();return}else{m.innerHTML='<div class="msg err">'+r.error.message+'</div>'}}}
 async function saveName(){var n=document.getElementById('pn').value,m=document.getElementById('pm');if(db){try{var u=await db.auth.getUser();if(u.data&&u.data.user){var r=await db.from('profiles').upsert({id:u.data.user.id,email:u.data.user.email,full_name:n,profile_complete:100});if(!r.error){m.innerHTML='<div class="msg ok">Saved</div>';curName=n;return}}}catch(e){}}alert('Saved')}
 function logout(){if(db)try{db.auth.signOut()}catch(e){}cur=null;document.getElementById('bot').classList.remove('show');show('p1')}
 var map,ym,layer,lat=6.2833,lng=-10.6667,liveM={},homeMarker=null,centered=false;
-function init(){if(map)return;map=L.map('map').setView([lat,lng],15);layer=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png').addTo(map);ym=L.circleMarker([lat,lng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:12}).addTo(map).bindPopup('You');if(homeLat)homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);if(navigator.geolocation)navigator.geolocation.watchPosition(function(pos){if(frozen){updateGPSBox('Frozen — Locked',pos.coords.accuracy,'weak');return}var nLat=pos.coords.latitude,nLng=pos.coords.longitude,acc=pos.coords.accuracy||999;if(acc>80){updateGPSBox('Weak GPS — Go outside',acc,'weak');document.getElementById('gpsHint').innerText='Weak: '+Math.round(acc)+'m — Inside building or battery saver on. Go outside.';return}hist.push({lat:nLat,lng:nLng});if(hist.length>3)hist.shift();var aLat=0,aLng=0;for(var i=0;i<hist.length;i++){aLat+=hist[i].lat;aLng+=hist[i].lng}aLat/=hist.length;aLng/=hist.length;if(stableLat!==0&&dist(stableLat,stableLng,aLat,aLng)<15){updateGPSBox('Still — Stable GPS',acc,'good');document.getElementById('gpsHint').innerText='Good — Dot locked, not moving. You are still.';return}stableLat=aLat;stableLng=aLng;lat=aLat;lng=aLng;ym.setLatLng([lat,lng]);if(!centered){map.setView([lat,lng],16);centered=true}updateGPSBox('Live — Moving / Updated',acc,'good');document.getElementById('gpsHint').innerText='Good GPS: '+Math.round(acc)+'m';badge();sendLoc()},function(){updateGPSBox('Location OFF — Allow Location',999,'bad')});setInterval(sendLoc,5000);setInterval(loadLive,5000);loadLive();badge()}
+function init(){if(map)return;map=L.map('map').setView([lat,lng],15);layer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);ym=L.circleMarker([lat,lng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:12}).addTo(map).bindPopup('You');if(homeLat)homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);if(navigator.geolocation)navigator.geolocation.watchPosition(function(pos){if(frozen){updateGPSBox('Frozen — Locked',pos.coords.accuracy,'weak');return}var nLat=pos.coords.latitude,nLng=pos.coords.longitude,acc=pos.coords.accuracy||999;if(acc>80){updateGPSBox('Weak GPS — Go outside',acc,'weak');document.getElementById('gpsHint').innerText='Weak: '+Math.round(acc)+'m — Go outside';return}hist.push({lat:nLat,lng:nLng});if(hist.length>3)hist.shift();var aLat=0,aLng=0;for(var i=0;i<hist.length;i++){aLat+=hist[i].lat;aLng+=hist[i].lng}aLat/=hist.length;aLng/=hist.length;if(stableLat!==0&&dist(stableLat,stableLng,aLat,aLng)<15){updateGPSBox('Still — Stable GPS',acc,'good');return}stableLat=aLat;stableLng=aLng;lat=aLat;lng=aLng;ym.setLatLng([lat,lng]);if(!centered){map.setView([lat,lng],16);centered=true}updateGPSBox('Live — Updated',acc,'good');badge();sendLoc()},function(){updateGPSBox('Location OFF',999,'bad')});setInterval(sendLoc,5000);setInterval(loadLive,5000);loadLive();badge()}
 async function sendLoc(){if(!db||!cur)return;var vis=!ghostOn&&!inHome();try{await db.from('live_locations').upsert({user_id:cur,email:curEmail,full_name:curName,lat:lat,lng:lng,is_visible:vis,updated_at:new Date().toISOString()},{onConflict:'user_id'})}catch(e){}}
 async function loadLive(){if(!db||!cur)return;try{var r=await db.from('live_locations').select('*').neq('user_id',cur).eq('is_visible',true);if(r.error)return;var list=r.data||[];document.getElementById('liveCount').innerText=list.length+' nearby';document.getElementById('gpsPeople').innerText=list.length;document.getElementById('noLive').style.display=list.length?'none':'block';var el=document.getElementById('liveList');el.innerHTML='';for(var i=0;i<list.length;i++){el.innerHTML+='<div class="card"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200"><div><b>'+list[i].full_name+'</b><br><small style="color:#64748B">'+list[i].email+'</small></div></div>'}var seen={};for(var i=0;i<list.length;i++){var u=list[i];seen[u.user_id]=1;if(!liveM[u.user_id]){var mk=L.circleMarker([u.lat,u.lng],{color:'#fff',fillColor:'#fff',fillOpacity:1,weight:3,radius:11}).addTo(map);mk.bindPopup(u.full_name);liveM[u.user_id]=mk}else{liveM[u.user_id].setLatLng([u.lat,u.lng])}}for(var k in liveM){if(!seen[k]){try{map.removeLayer(liveM[k])}catch(e){}delete liveM[k]}}}catch(e){}}
+function chg(t){document.getElementById('bO').classList.remove('on');document.getElementById('bS').classList.remove('on');document.getElementById('bV').classList.remove('on');map.removeLayer(layer);if(t==='osm'){document.getElementById('bO').classList.add('on');layer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map)}if(t==='sat'){document.getElementById('bS').classList.add('on');layer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(map)}if(t==='std'){document.getElementById('bV').classList.add('on');layer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map)}}
 </script>
 </body>
 <html>
