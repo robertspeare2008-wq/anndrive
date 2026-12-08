@@ -2,66 +2,76 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Anndrive V10</title>
+<title>Anndrive</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0E7A3D">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,Arial,sans-serif}
 body{background:#F4F6F8}.page{display:none;padding:14px;padding-bottom:90px;max-width:480px;margin:auto}.page.active{display:block}
-.hdr{display:flex;justify-content:space-between}.logo{font-weight:900;font-size:22px}.logo span{color:#0E7A3D}
+.hdr{display:flex;justify-content:space-between}.logo{font-weight:900;font-size:22px}.logo span{color:#0E7A3D}.pill{font-size:11px;background:#E8F5EE;color:#0E7A3D;padding:6px 10px;border-radius:20px;font-weight:700}
 label{display:block;margin-top:12px;font-size:12px;font-weight:700}input,select{width:100%;padding:11px;border:1px solid #D1D5DB;border-radius:10px;margin-top:4px;background:#fff}
-.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:700;margin-top:10px}.btn-p{background:#0E7A3D;color:#fff}.btn-g{background:#fff;border:1px solid #D1D5DB}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:700;margin-top:10px}.btn-p{background:#0E7A3D;color:#fff}.btn-g{background:#fff;border:1px solid #D1D5DB}.btn-d{background:#0F172A;color:#fff}
 .pass{position:relative}.pass input{padding-right:40px}.eye{position:absolute;right:10px;top:50%;margin-top:-10px;background:none;border:0}
-#map{height:380px;border-radius:12px;margin-top:10px;z-index:1}
-.tabs{display:flex;gap:5px;margin-top:10px}.tabs button{padding:8px 11px;border-radius:20px;border:1px solid #D1D5DB;background:#fff}.tabs button.on{background:#0F172A;color:#fff}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:none;justify-content:space-around;padding:10px 0 16px;border-top:1px solid #E2E8F0;z-index:1000}.bottom.show{display:flex}
+.c{text-align:center;margin-top:8px;font-size:13px}.c b{color:#0E7A3D;cursor:pointer}
+#map{height:380px;border-radius:12px;margin-top:10px;z-index:1;border:1px solid #E2E8F0}
+.tabs{display:flex;gap:5px;margin-top:10px}.tabs button{padding:8px 11px;border-radius:20px;border:1px solid #D1D5DB;background:#fff;font-size:12px}.tabs button.on{background:#0F172A;color:#fff}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;display:none;justify-content:space-around;padding:10px 0 16px;border-top:1px solid #E2E8F0;z-index:1000}.bottom.show{display:flex}.bottom div{font-size:11px;color:#64748B}.bottom .on{color:#0E7A3D;font-weight:800}
 .card{background:#fff;border-radius:10px;padding:10px;margin-top:8px;display:flex;gap:10px;align-items:center}.card img{width:48px;height:48px;border-radius:8px;object-fit:cover}
-.av{width:80px;height:80px;border-radius:50%;object-fit:cover}
-.row{display:flex;justify-content:space-between;margin-top:12px}.sw{width:46px;height:24px;background:#CBD5E1;border-radius:30px;position:relative}.sw.on{background:#0E7A3D}.kn{width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px}.sw.on .kn{left:24px}
+.av{width:80px;height:80px;border-radius:50%;object-fit:cover;cursor:pointer}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.sw{width:46px;height:24px;background:#CBD5E1;border-radius:30px;position:relative;cursor:pointer}.sw.on{background:#0E7A3D}.kn{width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px}.sw.on .kn{left:24px}
 .msg{padding:9px;border-radius:8px;font-size:12px;text-align:center;margin-top:8px;background:#FFFBEB}.err{background:#FEF2F2}.ok{background:#F0FDF4}.box{background:#fff;border-radius:10px;padding:12px;margin-top:10px}
-.ver{background:#0E7A3D;color:#fff;padding:12px;border-radius:10px;text-align:center;font-weight:900;font-size:18px;margin-top:10px}
 </style>
 </head>
 <body>
 <div id="p1" class="page active">
-<div class="hdr"><div class="logo">Ann<span>drive</span></div><div>0 nearby</div></div>
-<div class="ver">✅ V10 CLEAN - NO WEAK GPS - NO FAKE LOCATION</div>
-<div id="autoMsg" style="display:none;background:#F0FDF4;padding:10px;border-radius:10px;text-align:center;margin-top:10px">✅ Already logged in. Going to Map...</div>
+<div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill">Paynesville</div></div>
+<div id="autoMsg" style="display:none;background:#F0FDF4;padding:10px;border-radius:10px;font-size:13px;text-align:center;margin-top:10px">✅ Already logged in. Going to Map...</div>
+<button class="btn btn-d" id="installBtn" onclick="installApp()" style="display:none">📱 Add to Home Screen</button>
+<div class="box" style="background:#FFFBEB"><b>Already signed up? Do NOT signup again.</b><p style="font-size:12px;color:#64748B">Use Log In below.</p></div>
 <label>Name</label><input id="n" placeholder="Jonathan Speare">
 <label>Email - ONE email only</label><input id="e" placeholder="spearejonathan6@gmail.com">
-<label>Password</label><div class="pass"><input id="p" type="password" placeholder="Jonathan123"><button class="eye" onclick="eye('p',this)">👁</button></div>
+<label>Password e.g. Jonathan123</label><div class="pass"><input id="p" type="password" placeholder="Jonathan123"><button class="eye" onclick="eye('p',this)">👁</button></div>
 <label>Type</label><select id="t"><option>Passenger</option><option>Driver</option></select>
 <label>Vehicle</label><select id="v"><option>Keke</option><option>Taxi</option><option>Bike</option><option>Bus</option><option>Other</option></select>
 <button class="btn btn-p" onclick="signup()">Create Account</button><div id="m1"></div>
 <div class="box"><b>Log In</b><label>Email</label><input id="le"><label>Password</label><div class="pass"><input id="lp" type="password"><button class="eye" onclick="eye('lp',this)">👁</button></div><button class="btn btn-p" onclick="login('le','lp','m2')">Log In</button><button class="btn btn-g" onclick="resetPass()">Forgot Password</button><div id="m2"></div></div>
 </div>
-<div id="pLogin" class="page"><div class="hdr"><div class="logo">Ann<span>drive</span></div></div><div class="ver">✅ V10 CLEAN</div><label>Email</label><input id="le2"><label>Password</label><div class="pass"><input id="lp2" type="password"><button class="eye" onclick="eye('lp2',this)">👁</button></div><button class="btn btn-p" onclick="login('le2','lp2','m3')">Log In</button><button class="btn btn-g" onclick="show('p1')">Back</button><div id="m3"></div></div>
+<div id="pLogin" class="page"><div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill">Log In</div></div><label>Email</label><input id="le2"><label>Password</label><div class="pass"><input id="lp2" type="password"><button class="eye" onclick="eye('lp2',this)">👁</button></div><button class="btn btn-p" onclick="login('le2','lp2','m3')">Log In</button><button class="btn btn-g" onclick="show('p1')">Back</button><div id="m3"></div></div>
 <div id="pMap" class="page">
-<div class="hdr"><div class="logo">Ann<span>drive</span></div><div id="liveCount">0 nearby</div></div>
-<div class="ver">✅ V10 CLEAN - NO WEAK GPS</div>
-<p style="margin-top:8px">Hello, <b id="topN">-</b> • <span id="topE">-</span> • <span id="zoneBadge">Visible</span></p>
-<p id="locMsg" style="background:#FFFBEB;padding:10px;border-radius:10px;margin-top:10px;text-align:center">📍 Waiting for real location... Go outside.</p>
-<div class="tabs"><button class="on" id="bO" onclick="chg('osm')">🗺️ OpenStreet</button><button id="bS" onclick="chg('sat')">🛰️ Satellite</button><button id="bV" onclick="chg('std')">🌍 Standard</button></div>
+<div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill" id="liveCount">0 nearby</div></div>
+<p style="font-size:12px;color:#64748B;margin-top:6px">Hello, <b id="topN">-</b> • <span id="topE">-</span> • <span id="zoneBadge">Visible</span></p>
+<p id="locMsg" style="font-size:13px;background:#FFFBEB;padding:10px;border-radius:10px;margin-top:10px;text-align:center">📍 Finding your location...</p>
+<div class="tabs"><button class="on" id="bO" onclick="chg('osm')">🗺️ OpenStreet</button><button id="bS" onclick="chg('sat')">🛰️ Satellite</button><button id="bV" onclick="chg('std')">🌍 Standard Map</button></div>
 <div id="map"></div>
-<p style="font-size:11px;color:#64748B;margin-top:6px">Blue — You • White — Real people</p>
-<div id="liveList"></div><p id="noLive" style="text-align:center;font-size:12px;color:#64748B;margin-top:10px">No one else online yet.</p>
+<p style="font-size:11px;color:#64748B;margin-top:6px">Blue — You • White — Real people • Ghost — Hidden • Home — Hidden at home</p>
+<div id="liveList"></div><p id="noLive" style="font-size:12px;color:#64748B;text-align:center;margin-top:10px">No one else online yet.</p>
 </div>
 <div id="pProf" class="page">
-<div class="hdr"><div class="logo">Ann<span>drive</span></div></div><div class="ver">✅ V10 CLEAN</div>
-<div style="text-align:center;margin-top:10px"><img id="profImg" class="av" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" onclick="document.getElementById('filePic').click()"><input type="file" id="filePic" accept="image/*" style="display:none" onchange="changePic(this)"></div>
-<label>Name</label><input id="pn"><label>Email</label><input id="pe"><label>Type</label><input id="pt" readonly><button class="btn btn-p" onclick="saveName()">Save</button><div id="pm"></div>
+<div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill">Profile</div></div>
+<div style="text-align:center;margin-top:10px"><img id="profImg" class="av" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" onclick="document.getElementById('filePic').click()"><br><small>Tap photo</small><input type="file" id="filePic" accept="image/*" style="display:none" onchange="changePic(this)"></div>
+<label>Name</label><input id="pn"><label>Email</label><input id="pe"><label>Type</label><input id="pt" readonly>
+<button class="btn btn-p" onclick="saveName()">Save</button><div id="pm"></div>
 <div class="box"><b>HomeZone</b><div class="row"><div><b>HomeZone</b><br><small id="homeInfo">Not set</small></div><div class="sw" id="hs" onclick="togHome()"><div class="kn"></div></div></div><button class="btn btn-p" onclick="setHome()">Set Home Here</button></div>
 <div class="box"><b>Ghost Mode</b><div class="row"><div><b>Ghost</b><br><small id="ghostInfo">Off</small></div><div class="sw" id="gs" onclick="togGhost()"><div class="kn"></div></div></div></div>
 <button class="btn btn-g" onclick="logout()">Log Out</button>
 </div>
-<div id="pNot" class="page"><div class="hdr"><div class="logo">Ann<span>drive</span></div></div><div class="ver">✅ V10 CLEAN</div><div class="box"><b>Welcome</b><br><small id="wel">Ready</small></div></div>
-<div id="bot" class="bottom"><div onclick="show('pMap')">Map</div><div onclick="show('pNot')">Notifications</div><div onclick="show('pProf')">Profile</div></div>
+<div id="pNot" class="page">
+<div class="hdr"><div class="logo">Ann<span>drive</span></div><div class="pill">Notifications</div></div>
+<div class="box"><b>Welcome</b><br><small id="wel">Your account is ready</small></div>
+<div class="box"><b>Ghost Mode</b><br><small>Turn on when unsafe</small></div>
+<div class="box"><b>HomeZone</b><br><small>Hidden when at home</small></div>
+</div>
+<div id="bot" class="bottom"><div class="on" onclick="show('pMap')">Map</div><div onclick="show('pNot')">Notifications</div><div onclick="show('pProf')">Profile</div></div>
 <script>
 var db=null;try{db=supabase.createClient("https://kdwceoekajxqtbidkckp.supabase.co","sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa")}catch(e){}
-var cur=null,curName="",curEmail="",homeLat=null,homeLng=null,homeOn=false,ghostOn=false,lat=null,lng=null,stableLat=0,stableLng=0,hist=[],hasRealGPS=false;
+var cur=null,curName="",curEmail="",homeLat=null,homeLng=null,homeOn=false,ghostOn=false,lat=null,lng=null,stableLat=0,stableLng=0,hist=[],deferred=null,hasRealGPS=false;
 try{var h=JSON.parse(localStorage.getItem('anndrive_home')||'null');if(h){homeLat=h.lat;homeLng=h.lng;homeOn=h.on}}catch(e){}
 try{var sv=localStorage.getItem('anndrive_email');if(sv){document.getElementById('e').value=sv;document.getElementById('le').value=sv;document.getElementById('le2').value=sv}}catch(e){}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;var b=document.getElementById('installBtn');if(b)b.style.display='block'});
+function installApp(){if(deferred)deferred.prompt();else alert('Chrome > 3 dots > Add to Home Screen')}
 function show(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.getElementById(id).classList.add('active');setTimeout(function(){if(window.map)map.invalidateSize()},300)}
 function eye(id,b){var i=document.getElementById(id);i.type=i.type==="password"?"text":"password"}
 function isEmail(e){return e&&e.indexOf('@')>0&&e.indexOf('.')>e.indexOf('@')+1}
@@ -73,16 +83,16 @@ function inHome(){return homeOn&&homeLat&&homeLng&&lat&&dist(lat,lng,homeLat,hom
 function badge(){var z=document.getElementById('zoneBadge');z.innerText=ghostOn?'Ghost — Hidden':inHome()?'Home — Hidden':'Visible'}
 function togGhost(){ghostOn=!ghostOn;document.getElementById('gs').classList.toggle('on',ghostOn);document.getElementById('ghostInfo').innerText=ghostOn?'On':'Off';if(window.ym)ym.setOpacity(ghostOn?0:1);badge();sendLoc()}
 function togHome(){homeOn=!homeOn;document.getElementById('hs').classList.toggle('on',homeOn);try{localStorage.setItem('anndrive_home',JSON.stringify({lat:homeLat,lng:homeLng,on:homeOn}))}catch(e){}badge();sendLoc()}
-function setHome(){if(!lat){alert('Wait for real GPS outside');return}homeLat=lat;homeLng=lng;homeOn=true;document.getElementById('hs').classList.add('on');document.getElementById('homeInfo').innerText='On';try{localStorage.setItem('anndrive_home',JSON.stringify({lat:homeLat,lng:homeLng,on:true}))}catch(e){}if(window.homeMarker)map.removeLayer(homeMarker);homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);badge();sendLoc()}
+function setHome(){if(!lat){alert('Wait for GPS');return}homeLat=lat;homeLng=lng;homeOn=true;document.getElementById('hs').classList.add('on');document.getElementById('homeInfo').innerText='On';try{localStorage.setItem('anndrive_home',JSON.stringify({lat:homeLat,lng:homeLng,on:true}))}catch(e){}if(window.homeMarker)map.removeLayer(homeMarker);homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);badge();sendLoc()}
 async function checkLogin(){if(!db)return;try{var r=await db.auth.getSession();if(r.data&&r.data.session&&r.data.session.user){var u=r.data.session.user;cur=u.id;var n=(u.user_metadata&&u.user_metadata.full_name)||u.email;setP(n,u.email,'');document.getElementById('autoMsg').style.display='block';document.getElementById('bot').classList.add('show');setTimeout(function(){show('pMap');init()},800)}}catch(e){}}
 checkLogin();
 async function signup(){var n=document.getElementById('n').value.trim(),e=document.getElementById('e').value.trim().toLowerCase(),p=document.getElementById('p').value,t=document.getElementById('t').value,v=document.getElementById('v').value,m=document.getElementById('m1');if(!n){m.innerHTML='<div class="msg err">Enter name</div>';return}if(!isEmail(e)){m.innerHTML='<div class="msg err">Enter email</div>';return}if(!isStrong(p)){m.innerHTML='<div class="msg err">Password like Jonathan123</div>';return}m.innerHTML='<div class="msg">Saving...</div>';if(db){try{var r=await db.auth.signUp({email:e,password:p,options:{data:{full_name:n}}});if(r.error){m.innerHTML='<div class="msg err">'+r.error.message+' — Use Log In below.</div>';return}var uid=r.data.user.id;cur=uid;await db.from('profiles').insert({id:uid,email:e,full_name:n,role:t,vehicle:v,profile_complete:60})}catch(e){m.innerHTML='<div class="msg err">'+e.message+'</div>';return}}m.innerHTML='<div class="msg ok">✅ Created!</div>';setP(n,e,t);document.getElementById('bot').classList.add('show');setTimeout(function(){show('pMap');init()},800)}
-async function login(eId,pId,mId){var e=document.getElementById(eId).value.trim().toLowerCase(),p=document.getElementById(pId).value,m=document.getElementById(mId);if(db){var r=await db.auth.signInWithPassword({email:e,password:p});if(!r.error){var n=(r.data.user.user_metadata&&r.data.user.user_metadata.full_name)||e;cur=r.data.user.id;setP(n,e,'');document.getElementById('bot').classList.add('show');show('pMap');init();return}else{m.innerHTML='<div class="msg err">'+r.error.message+' — Tap Forgot Password to reset.</div>'}}}
+async function login(eId,pId,mId){var e=document.getElementById(eId).value.trim().toLowerCase(),p=document.getElementById(pId).value,m=document.getElementById(mId);if(db){var r=await db.auth.signInWithPassword({email:e,password:p});if(!r.error){var n=(r.data.user.user_metadata&&r.data.user.user_metadata.full_name)||e;cur=r.data.user.id;setP(n,e,'');document.getElementById('bot').classList.add('show');show('pMap');init();return}else{m.innerHTML='<div class="msg err">'+r.error.message+'</div>'}}}
 async function resetPass(){var e=document.getElementById('le').value.trim()||document.getElementById('e').value.trim();if(db){var r=await db.auth.resetPasswordForEmail(e);alert(r.error?r.error.message:'Reset sent to '+e)}}
 async function saveName(){var n=document.getElementById('pn').value,m=document.getElementById('pm');if(db){try{var u=await db.auth.getUser();if(u.data&&u.data.user){var r=await db.from('profiles').upsert({id:u.data.user.id,email:u.data.user.email,full_name:n,profile_complete:100});if(!r.error){m.innerHTML='<div class="msg ok">Saved</div>';curName=n;return}}}catch(e){}}alert('Saved')}
 function logout(){if(db)try{db.auth.signOut()}catch(e){}cur=null;document.getElementById('bot').classList.remove('show');show('p1')}
 var map,ym,layer,liveM={},homeMarker=null,centered=false;
-function init(){if(map)return;map=L.map('map').setView([6.28,-10.66],13);layer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);ym=null;if(homeLat)homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);if(navigator.geolocation)navigator.geolocation.watchPosition(function(pos){var nLat=pos.coords.latitude,nLng=pos.coords.longitude,acc=pos.coords.accuracy||999;if(acc>50)return;hist.push({lat:nLat,lng:nLng});if(hist.length>3)hist.shift();var aLat=0,aLng=0;for(var i=0;i<hist.length;i++){aLat+=hist[i].lat;aLng+=hist[i].lng}aLat/=hist.length;aLng/=hist.length;if(stableLat!==0&&dist(stableLat,stableLng,aLat,aLng)<15)return;stableLat=aLat;stableLng=aLng;lat=aLat;lng=aLng;if(!ym){ym=L.circleMarker([lat,lng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:12}).addTo(map).bindPopup('You')}else{ym.setLatLng([lat,lng])}if(!centered){map.setView([lat,lng],16);centered=true}document.getElementById('locMsg').style.display='none';hasRealGPS=true;badge();sendLoc()},function(){});setInterval(sendLoc,5000);setInterval(loadLive,5000);loadLive();badge()}
+function init(){if(map)return;map=L.map('map').setView([6.28,-10.66],13);layer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);ym=null;if(homeLat)homeMarker=L.circle([homeLat,homeLng],{color:'#0E7A3D',fillOpacity:.15,radius:100}).addTo(map);if(navigator.geolocation)navigator.geolocation.watchPosition(function(pos){var nLat=pos.coords.latitude,nLng=pos.coords.longitude,acc=pos.coords.accuracy||999;if(acc>250)return;hist.push({lat:nLat,lng:nLng});if(hist.length>3)hist.shift();var aLat=0,aLng=0;for(var i=0;i<hist.length;i++){aLat+=hist[i].lat;aLng+=hist[i].lng}aLat/=hist.length;aLng/=hist.length;if(stableLat!==0&&dist(stableLat,stableLng,aLat,aLng)<10)return;stableLat=aLat;stableLng=aLng;lat=aLat;lng=aLng;if(!ym){ym=L.circleMarker([lat,lng],{color:'#2D9CFF',fillColor:'#2D9CFF',fillOpacity:1,radius:12}).addTo(map).bindPopup('You')}else{ym.setLatLng([lat,lng])}if(!centered){map.setView([lat,lng],16);centered=true}document.getElementById('locMsg').style.display='none';hasRealGPS=true;badge();sendLoc()},function(){});setInterval(sendLoc,5000);setInterval(loadLive,5000);loadLive();badge()}
 async function sendLoc(){if(!db||!cur||!lat||!hasRealGPS)return;var vis=!ghostOn&&!inHome();try{await db.from('live_locations').upsert({user_id:cur,email:curEmail,full_name:curName,lat:lat,lng:lng,is_visible:vis,updated_at:new Date().toISOString()},{onConflict:'user_id'})}catch(e){}}
 async function loadLive(){if(!db||!cur)return;try{var r=await db.from('live_locations').select('*').neq('user_id',cur).eq('is_visible',true);if(r.error)return;var list=r.data||[];document.getElementById('liveCount').innerText=list.length+' nearby';document.getElementById('noLive').style.display=list.length?'none':'block';var el=document.getElementById('liveList');el.innerHTML='';for(var i=0;i<list.length;i++){el.innerHTML+='<div class="card"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200"><div><b>'+list[i].full_name+'</b><br><small>'+list[i].email+'</small></div></div>'}var seen={};for(var i=0;i<list.length;i++){var u=list[i];seen[u.user_id]=1;if(!liveM[u.user_id]){var mk=L.circleMarker([u.lat,u.lng],{color:'#fff',fillColor:'#fff',fillOpacity:1,weight:3,radius:11}).addTo(map);mk.bindPopup(u.full_name);liveM[u.user_id]=mk}else{liveM[u.user_id].setLatLng([u.lat,u.lng])}}for(var k in liveM){if(!seen[k]){try{map.removeLayer(liveM[k])}catch(e){}delete liveM[k]}}}catch(e){}}
 function chg(t){document.getElementById('bO').classList.remove('on');document.getElementById('bS').classList.remove('on');document.getElementById('bV').classList.remove('on');map.removeLayer(layer);if(t==='osm'){document.getElementById('bO').classList.add('on');layer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map)}if(t==='sat'){document.getElementById('bS').classList.add('on');layer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(map)}if(t==='std'){document.getElementById('bV').classList.add('on');layer=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map)}}
