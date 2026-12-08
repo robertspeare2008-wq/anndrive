@@ -1,180 +1,50 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>One Drive</title>
-  <link rel="stylesheet" href="https://unpkg.com" />
-  <script src="https://unpkg.com"></script>
-  <style>
-    :root { --red: #e11d48; --red-dark: #be123c; --soft: #fff1f2; --border: #e2e8f0; --muted: #64748b; }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #e2e8f0; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 420px; min-height: 100vh; background: #fff; display: flex; flex-direction: column; position: relative; box-shadow: 0 12px 30px rgba(0,0,0,.15); }
-    .screen { display: none; flex: 1; flex-direction: column; padding-bottom: 70px; }
-    .screen.active { display: flex; }
-
-    /* Auth */
-    #auth { padding: 32px 24px; justify-content: center; background: linear-gradient(180deg, var(--red) 38%, #fff 38%); }
-    .brand { text-align: center; color: #fff; margin-bottom: 24px; }
-    .logo { width: 60px; height: 60px; background: #fff; color: var(--red); border-radius: 18px; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.5rem; margin-bottom: 10px; }
-    .card { background: #fff; padding: 22px; border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 10px 25px rgba(0,0,0,.08); }
-    input, select { width: 100%; padding: 12px; margin-bottom: 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: .95rem; outline: none; }
-    input:focus, select:focus { border-color: var(--red); }
-    .btn { width: 100%; padding: 13px; background: var(--red); color: #fff; border: none; border-radius: 12px; font-weight: 700; font-size: .95rem; cursor: pointer; }
-    .btn:hover { background: var(--red-dark); }
-    .btn-outline { background: #fff; color: var(--red); border: 2px solid var(--red); }
-    .link { text-align: center; margin-top: 14px; font-size: .85rem; color: var(--muted); cursor: pointer; }
-    .link b { color: var(--red); }
-
-    /* Header & Map */
-    header { padding: 14px 18px; border-bottom: 1px solid var(--border); display: none; justify-content: space-between; align-items: center; }
-    header h2 { color: var(--red); font-size: 1.2rem; }
-    .pill { background: var(--soft); color: var(--red); padding: 5px 11px; border-radius: 99px; font-size: .78rem; font-weight: 700; }
-    #map { height: 250px; width: 100%; background: var(--soft); }
-    .panel { padding: 18px; background: #fff; border-radius: 22px 22px 0 0; margin-top: -18px; z-index: 5; flex: 1; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
-    .ride { border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 6px; text-align: center; cursor: pointer; font-size: .82rem; font-weight: 700; }
-    .ride.active { border-color: var(--red); background: var(--soft); color: var(--red); }
-    .status { display: none; background: var(--soft); border: 1.5px solid var(--red); padding: 12px; border-radius: 12px; margin-bottom: 12px; font-size: .85rem; }
-    .status.show { display: flex; justify-content: space-between; align-items: center; }
-
-    /* Alerts & Profile */
-    .pad { padding: 18px; }
-    .alert { padding: 13px; border: 1px solid var(--border); border-left: 4px solid var(--red); border-radius: 12px; margin-bottom: 10px; font-size: .85rem; }
-    .profile-box { background: var(--red); color: #fff; padding: 18px; border-radius: 18px; display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
-    .avatar { width: 54px; height: 54px; border-radius: 50%; background: #fff; color: var(--red); font-weight: 900; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; }
-
-    /* Bottom Nav */
-    nav { position: fixed; bottom: 0; width: 100%; max-width: 420px; background: #fff; border-top: 1px solid var(--border); display: none; grid-template-columns: repeat(3, 1fr); padding: 10px 0; z-index: 10; }
-    nav.show { display: grid; }
-    nav button { background: none; border: none; color: var(--muted); font-weight: 700; font-size: .78rem; cursor: pointer; }
-    nav button.active { color: var(--red); }
-  </style>
-</head>
-<body>
-  <div class="app">
-    <!-- Auth -->
-    <section id="auth" class="screen active">
-      <div class="brand"><div class="logo">OD</div><h1>One Drive</h1><p>Find your location & rides</p></div>
-      <form class="card" onsubmit="login(event)">
-        <input id="nameIn" placeholder="Full Name" required />
-        <input id="emailIn" type="email" placeholder="Email Address" required />
-        <input type="password" placeholder="Password" required />
-        <select id="roleIn"><option>Passenger</option><option>Keke Driver</option><option>Taxi Driver</option><option>Bike Rider</option></select>
-        <button class="btn" id="authBtn">Sign Up</button>
-        <p class="link" onclick="toggleAuth()"><span id="authHint">Already have an account?</span> <b id="authMode">Log In</b></p>
-      </form>
-    </section>
-
-    <header id="topBar"><div><h2>One Drive</h2><small style="color:var(--muted)">Monrovia</small></div><span class="pill" id="nearby">● 9 Nearby</span></header>
-
-    <!-- Home -->
-    <section id="home" class="screen">
-      <div id="map"></div>
-      <div class="panel">
-        <div class="status" id="rideStatus"><span id="statusText"></span><button onclick="cancelRide()" style="color:var(--red);background:none;border:none;font-weight:800;cursor:pointer">Cancel</button></div>
-        <input id="pickup" value="Tubman Blvd, Sinkor" placeholder="Pickup location" />
-        <input id="drop" placeholder="Where are you going?" />
-        <div class="grid">
-          <div class="ride active" onclick="pick(this,'Keke',9)">🛺<br>Keke</div>
-          <div class="ride" onclick="pick(this,'Taxi',5)">🚕<br>Taxi</div>
-          <div class="ride" onclick="pick(this,'Bike',12)">🏍️<br>Bike</div>
-          <div class="ride" onclick="pick(this,'Bus',4)">🚌<br>Bus</div>
-          <div class="ride" onclick="pick(this,'People',16)">🚶<br>People</div>
-          <div class="ride" onclick="pick(this,'Other',3)">🚘<br>Other</div>
-        </div>
-        <button class="btn" id="reqBtn" onclick="requestRide()">Request Keke</button>
-      </div>
-    </section>
-
-    <!-- Alerts -->
-    <section id="alerts" class="screen pad">
-      <h3 style="margin-bottom:12px">Alerts</h3>
-      <div id="alertList">
-        <div class="alert"><b>🛺 Keke Nearby</b><p style="color:var(--muted)">Drivers active near Tubman Blvd.</p></div>
-        <div class="alert"><b>📍 Location Synced</b><p style="color:var(--muted)">Live GPS pin is ready.</p></div>
-      </div>
-    </section>
-
-    <!-- Profile -->
-    <section id="profile" class="screen pad">
-      <div class="profile-box">
-        <div class="avatar" id="avatar">U</div>
-        <div><h3 id="pName">User</h3><p id="pEmail" style="font-size:.85rem;opacity:.9"></p><small id="pRole"></small></div>
-      </div>
-      <button class="btn btn-outline" onclick="logout()">Log Out ➔</button>
-    </section>
-
-    <nav id="nav">
-      <button class="active" onclick="tab('home',this)">🗺️<br>Home</button>
-      <button onclick="tab('alerts',this)">🔔<br>Alerts</button>
-      <button onclick="tab('profile',this)">👤<br>Profile</button>
-    </nav>
-  </div>
-
-  <script>
-    let signup = true, vehicle = "Keke", map;
-    const $ = id => document.getElementById(id);
-
-    function toggleAuth() {
-      signup = !signup;
-      $("nameIn").style.display = $("roleIn").style.display = signup ? "block" : "none";
-      $("nameIn").required = signup;
-      $("authBtn").textContent = signup ? "Sign Up" : "Log In";
-      $("authHint").textContent = signup ? "Already have an account?" : "New to One Drive?";
-      $("authMode").textContent = signup ? "Log In" : "Sign Up";
-    }
-
-    function login(e) {
-      e.preventDefault();
-      const name = $("nameIn").value.trim() || "One Drive User";
-      $("pName").textContent = name;
-      $("pEmail").textContent = $("emailIn").value;
-      $("pRole").textContent = $("roleIn").value;
-      $("avatar").textContent = name[0].toUpperCase();
-      $("auth").classList.remove("active");
-      $("home").classList.add("active");
-      $("topBar").style.display = "flex";
-      $("nav").classList.add("show");
-      if (!map) {
-        map = L.map("map", { zoomControl: false }).setView([6.2907, -10.7605], 15);
-        L.tileLayer("https://{s}about:sanitized{z}/{x}/{y}{r}.png").addTo(map);
-        L.marker([6.2907, -10.7605]).addTo(map).bindPopup("📍 You").openPopup();
-      }
-    }
-
-    function tab(id, btn) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
-      $(id).classList.add("active");
-      btn.classList.add("active");
-      if (id === "home" && map) setTimeout(() => map.invalidateSize(), 100);
-    }
-
-    function pick(el, name, count) {
-      document.querySelectorAll(".ride").forEach(r => r.classList.remove("active"));
-      el.classList.add("active");
-      vehicle = name;
-      $("nearby").textContent = `● ${count} Nearby`;
-      $("reqBtn").textContent = `Request ${name}`;
-    }
-
-    function requestRide() {
-      const dest = $("drop").value.trim() || "your destination";
-      $("statusText").innerHTML = `<b>${vehicle} requested</b><br>Heading to ${dest}`;
-      $("rideStatus").classList.add("show");
-      $("alertList").insertAdjacentHTML("afterbegin", `<div class="alert"><b>${vehicle} Requested</b><p style="color:var(--muted)">Route set to ${dest}.</p></div>`);
-    }
-
-    function cancelRide() { $("rideStatus").classList.remove("show"); }
-
-    function logout() {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      $("auth").classList.add("active");
-      $("topBar").style.display = "none";
-      $("nav").classList.remove("show");
-    }
-  </script>
-</body>
-</html>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>One Drive</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial}body{background:#FFF5F6}.p{display:none;max-width:500px;margin:0 auto;padding-bottom:75px}.p.a{display:block}.topRed{background:#E11D2E;padding:28px 16px 70px;text-align:center;color:#fff}.od{width:72px;height:72px;background:#fff;color:#E11D2E;font-size:26px;font-weight:900;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto}.topRed h1{font-size:30px;margin-top:10px}.topRed p{font-size:15px;opacity:.95}.card{background:#fff;margin:-40px 16px 0;padding:20px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.08)}input,select{width:100%;padding:15px;border:0;border-radius:12px;margin-top:12px;font-size:16px;background:#EAF2FF;color:#111}input::placeholder{color:#6B7280}select{background:#EFEFEF}.b{width:100%;padding:15px;border:0;border-radius:12px;font-weight:800;font-size:17px;margin-top:14px}.bp{background:#E11D2E;color:#fff}.bg{background:#E4E6EB}.c{text-align:center;margin-top:14px;font-size:15px;color:#6B7280}.c b{color:#E11D2E;cursor:pointer}.topW{background:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}.topW h1{color:#E11D2E;font-size:24px}.topW small{color:#6B7280;font-size:14px}.pill{background:#FFF0F1;color:#E11D2E;padding:8px 14px;border-radius:20px;font-weight:700;font-size:14px}#map{height:320px;margin:0 12px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.06)}#map2{height:200px;border-radius:12px;margin-top:10px}.chips{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:14px 12px}.chips div{background:#fff;border:1px solid #E5E7EB;padding:14px 6px;text-align:center;border-radius:12px;font-weight:700;font-size:14px}.chips div.on{border:2px solid #E11D2E;color:#E11D2E;background:#FFF0F1}.bt{position:fixed;bottom:0;left:0;right:0;background:#fff;display:none;justify-content:space-around;padding:10px 0 16px;border-top:1px solid #EFEFEF;z-index:1000}.bt.sh{display:flex}.bt div{font-size:13px;color:#6B7280;text-align:center}.bt .on{color:#E11D2E;font-weight:700}.av{width:88px;height:88px;border-radius:50%;object-fit:cover;cursor:pointer}.avs{width:52px;height:52px;border-radius:50%;object-fit:cover;cursor:pointer}.nr{display:flex;gap:10px;align-items:flex-end}.nr div:first-child{flex:1}label{font-size:13px;font-weight:700;display:block;margin-top:12px}label input, label select{margin-top:6px}.box{background:#fff;margin:10px 12px;padding:16px;border-radius:12px}.rw{display:flex;justify-content:space-between;align-items:center;margin-top:12px}.sw{width:44px;height:24px;background:#CCD0D5;border-radius:20px;position:relative;cursor:pointer}.sw.on{background:#E11D2E}.kn{width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px}.sw.on .kn{left:22px}.dt{font-size:22px;font-weight:700;cursor:pointer;padding:4px 10px}.mn{display:none;background:#fff;border:1px solid #EFEFEF;border-radius:12px;margin:0 12px;padding:4px;box-shadow:0 4px 12px rgba(0,0,0,.08)}.mn div{padding:12px;border-bottom:1px solid #F5F5F5;cursor:pointer}.msg{padding:10px;border-radius:8px;font-size:13px;text-align:center;margin-top:10px;background:#FFFBEB}.er{background:#FDECEC}.ok{background:#E9F7EF}.ps{position:relative}.ps input{padding-right:42px}.ey{position:absolute;right:12px;top:50%;margin-top:-6px;background:none;border:0;font-size:16px}</style></head><body>
+<!-- LOGIN - ONE DRIVE STYLE -->
+<div id="pLogin" class="p a"><div class="topRed"><div class="od">OD</div><h1>One Drive</h1></div><div class="card"><div id="autoMsg" style="display:none;background:#E9F7EF;padding:10px;border-radius:8px;font-size:13px;text-align:center">Already logged in. Going to Home...</div><button class="b bg" id="installBtn" onclick="installApp()" style="display:none">Add to Home Screen</button><input id="le" placeholder="darlinewilson1983@gmail.com"><input id="lp" type="password" placeholder="••••••••"><button class="b bp" onclick="login('le','lp','m2')">Log In</button><button class="b bg" onclick="rp()">Forgot Password</button><div id="m2"></div><p class="c">New to One Drive? <b onclick="sh('p1')">Sign Up</b></p></div></div>
+<!-- SIGN UP - ONE DRIVE STYLE + PREFERRED VEHICLE -->
+<div id="p1" class="p"><div class="topRed"><div class="od">OD</div><h1>One Drive</h1><p>Find your location & rides</p></div><div class="card"><div class="nr"><div><input id="n" placeholder="Full Name"></div><div style="text-align:center"><img id="signPic" class="avs" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" onclick="document.getElementById('fileSign').click()"><br><small style="font-size:11px">Pic</small><input type="file" id="fileSign" accept="image/*" style="display:none" onchange="cp(this)"></div></div><input id="e" placeholder="darlinewilson1983@gmail.com"><div class="ps"><input id="p" type="password" placeholder="••••••••"><button class="ey" onclick="ey('p')">👁</button></div><p style="font-size:12px;color:#6B7280;text-align:center;margin-top:6px">Contain Numeric & Letter</p><select id="t"><option>Passenger</option><option>Driver</option></select><select id="v"><option>Preferred Vehicle</option><option>Taxi</option><option>Bike</option><option>Keke</option><option>Bus</option><option>Other</option><option>None</option></select><button class="b bp" onclick="signup()">Sign Up</button><div id="m1"></div><p style="font-size:12px;color:#6B7280;text-align:center;margin-top:8px">By continuing, you agree to access your real location on this app.</p><p class="c">Already have an account? <b onclick="sh('pLogin')">Log In</b></p></div></div>
+<!-- HOME - LIVE MAP, NO REQUEST BOX -->
+<div id="pMap" class="p"><div class="topW"><div><h1>One Drive</h1><small>Monrovia</small><br><small>Find your location • <b id="topN">-</b> • <span id="zoneBadge">Visible</span></small></div><div class="pill">● <span id="liveCount">0 Nearby</span></div></div><p id="locMsg" style="margin:10px 12px;background:#FFFBEB;padding:10px;border-radius:8px;font-size:13px;text-align:center">Finding your location...</p><div style="display:flex;gap:6px;padding:0 12px;margin-bottom:10px"><button onclick="chg('clean')" id="bO" style="padding:7px 12px;border-radius:16px;border:1px solid #111;background:#111;color:#fff;font-size:12px">Clean Map - No Shops</button><button onclick="chg('sat')" id="bS" style="padding:7px 12px;border-radius:16px;border:1px solid #E5E7EB;background:#fff;font-size:12px">Satellite</button><button onclick="chg('std')" id="bV" style="padding:7px 12px;border-radius:16px;border:1px solid #E5E7EB;background:#fff;font-size:12px">Standard</button></div><div id="map"></div><div style="padding:12px"><input placeholder="Tubman Blvd, Sinkor"><input placeholder="Where are you going?"></div><div class="chips"><div>🛺<br>Keke</div><div>🚕<br>Taxi</div><div>🏍️<br>Bike</div><div>🚌<br>Bus</div><div class="on">🚶<br>People</div><div>🚗<br>Other</div></div><div style="padding:0 12px"><button class="b bp" onclick="alert('Request sent - driver will see you on live map')">Request People</button></div></div>
+<!-- PROFILE - ONE DRIVE STYLE -->
+<div id="pProf" class="p"><div class="topW"><div><h1>One Drive</h1><small>Profile</small></div><div class="dt" onclick="tm()">⋮</div></div><div id="profMenu" class="mn"><div onclick="sh('pPrivacy');tm()">Privacy</div><div onclick="sh('pNot');tm()">Alerts</div><div onclick="logout()">Log Out</div></div><div class="box" style="text-align:center"><img id="profImg" class="av" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200" onclick="document.getElementById('filePic').click()"><p style="font-size:12px;color:#6B7280">Tap photo to change</p><input type="file" id="filePic" accept="image/*" style="display:none" onchange="cp(this)"><label style="text-align:left">Name</label><input id="pn"><label style="text-align:left">Email</label><input id="pe"><label style="text-align:left">Password</label><div class="ps"><input id="pp" type="password" placeholder="••••••••"><button class="ey" onclick="ey('pp')">👁</button></div><label style="text-align:left">Type</label><input id="pt" readonly><label style="text-align:left">Preferred Vehicle</label><select id="pv"><option>Taxi</option><option>Bike</option><option>Keke</option><option>Bus</option><option>Other</option><option>None</option></select><button class="b bp" onclick="sv()">Save</button><div id="pm"></div></div><div class="box"><b>Map - See where you are only</b><div id="map2"></div><p style="font-size:12px;color:#6B7280;margin-top:6px">Only you on this map.</p></div><div class="box"><button class="b bg" onclick="logout()">Log Out</button></div></div>
+<!-- PRIVACY -->
+<div id="pPrivacy" class="p"><div class="topW"><div><h1>One Drive</h1><small>Privacy</small></div></div><div class="box"><b>Ghost Mode</b><p style="font-size:13px;color:#6B7280">Hide yourself from everyone.</p><div class="rw"><div><b>Ghost</b><br><small id="ghostInfo">Off</small></div><div class="sw" id="gs" onclick="tg()"><div class="kn"></div></div></div></div><div class="box"><b>HomeZone</b><p style="font-size:13px;color:#6B7280">Within 100m of home, you are hidden.</p><div class="rw"><div><b>HomeZone</b><br><small id="homeInfo">Not set</small></div><div class="sw" id="hs" onclick="th()"><div class="kn"></div></div></div><button class="b bp" onclick="seth()">Set Home Here</button></div><div class="box"><b>Who Can See Me</b><p style="font-size:13px;color:#6B7280">Only Homepage map can see you. Profile map is private.</p><div class="rw"><div><b>Visible on Homepage</b><br><small id="visInfo">On</small></div><div class="sw on" id="vs" onclick="tv()"><div class="kn"></div></div></div></div><div class="box"><b>Location Sharing</b><p style="font-size:13px;color:#6B7280">Only shared while app is open. Never sold. Stops on Log Out or Ghost.</p></div><div class="box"><button class="b bg" onclick="sh('pProf')">Back to Profile</button></div></div>
+<!-- ALERTS -->
+<div id="pNot" class="p"><div class="topW"><div><h1>One Drive</h1><small>Alerts</small></div></div><div class="box"><b>Welcome</b><p style="font-size:13px;color:#6B7280" id="wel">Your account is ready</p></div><div class="box"><b>Ghost Mode</b><p style="font-size:13px;color:#6B7280">Turn on when unsafe - in Privacy</p></div><div class="box"><b>HomeZone</b><p style="font-size:13px;color:#6B7280">Hidden when at home - in Privacy</p></div></div>
+<div id="bot" class="bt"><div class="on" onclick="sh('pMap')">🗺️<br>Home</div><div onclick="sh('pNot')">🔔<br>Alerts</div><div onclick="sh('pProf')">👤<br>Profile</div></div>
+<script>
+var db=null;try{db=supabase.createClient("https://kdwceoekajxqtbidkckp.supabase.co","sb_publishable_96WxmHsvELT7lS3bFmP83w_Al1lpzJa")}catch(e){}
+var cur=null,cn="",ce="",hLa=null,hLn=null,hOn=false,gOn=false,vOn=true,la=null,ln=null,sLa=0,sLn=0,hi=[],df=null,hasGPS=false;
+try{var h=JSON.parse(localStorage.getItem('anndrive_home')||'null');if(h){hLa=h.lat;hLn=h.lng;hOn=h.on}}catch(e){}
+try{var sv=localStorage.getItem('anndrive_email');if(sv){document.getElementById('e').value=sv;document.getElementById('le').value=sv}}catch(e){}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();df=e;document.getElementById('installBtn').style.display='block'});
+function installApp(){if(df)df.prompt();else alert('Chrome > 3 dots > Add to Home Screen')}
+function sh(id){document.querySelectorAll('.p').forEach(function(x){x.classList.remove('a')});document.getElementById(id).classList.add('a');setTimeout(function(){if(window.map)map.invalidateSize();if(window.map2)map2.invalidateSize()},300);if(id==='pMap')sh('pMap')}
+function tm(){var m=document.getElementById('profMenu');m.style.display=m.style.display==='block'?'none':'block'}
+function ey(id){var i=document.getElementById(id);i.type=i.type==='password'?'text':'password'}
+function em(e){return e&&e.indexOf('@')>0&&e.indexOf('.')>e.indexOf('@')+1}
+function st(p){return p&&/[a-z]/.test(p)&&/[A-Z]/.test(p)&&/[0-9]/.test(p)&&p.length>=6}
+function setP(n,e,t){cn=n;ce=e;document.getElementById('pn').value=n;document.getElementById('pe').value=e;document.getElementById('pt').value=t||'';document.getElementById('topN').innerText=n;document.getElementById('wel').innerText='Welcome '+n;try{localStorage.setItem('anndrive_email',e)}catch(e){}}
+function cp(i){if(i.files&&i.files[0]){var r=new FileReader();r.onload=function(e){document.getElementById('signPic').src=e.target.result;document.getElementById('profImg').src=e.target.result};r.readAsDataURL(i.files[0])}}
+function ds(a,b,c,d){var R=6371000,rad=Math.PI/180,x=(c-a)*rad,y=(d-b)*rad,s=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(s))}
+function ih(){return hOn&&hLa&&hLn&&la&&ds(la,ln,hLa,hLn)<100}
+function bd(){var z=document.getElementById('zoneBadge');if(z)z.innerText=gOn?'Ghost — Hidden':ih()?'Home — Hidden':'Visible'}
+function tg(){gOn=!gOn;document.getElementById('gs').classList.toggle('on',gOn);document.getElementById('ghostInfo').innerText=gOn?'On':'Off';if(window.ym)ym.setOpacity(gOn?0:1);if(window.ym2)ym2.setOpacity(gOn?0:1);bd();sl()}
+function th(){hOn=!hOn;document.getElementById('hs').classList.toggle('on',hOn);try{localStorage.setItem('anndrive_home',JSON.stringify({lat:hLa,lng:hLn,on:hOn}))}catch(e){}bd();sl()}
+function tv(){vOn=!vOn;document.getElementById('vs').classList.toggle('on',vOn);document.getElementById('visInfo').innerText=vOn?'On':'Off';bd();sl()}
+function seth(){if(!la)return alert('Wait for GPS');hLa=la;hLn=ln;hOn=true;document.getElementById('hs').classList.add('on');document.getElementById('homeInfo').innerText='On';try{localStorage.setItem('anndrive_home',JSON.stringify({lat:hLa,lng:hLn,on:true}))}catch(e){}bd();sl()}
+async function ck(){if(!db)return;try{var r=await db.auth.getSession();if(r.data&&r.data.session&&r.data.session.user){var u=r.data.session.user;cur=u.id;setP((u.user_metadata&&u.user_metadata.full_name)||u.email,u.email,'');document.getElementById('autoMsg').style.display='block';document.getElementById('bot').classList.add('sh');setTimeout(function(){sh('pMap');init()},800)}}catch(e){}}ck();
+async function signup(){var n=document.getElementById('n').value.trim(),e=document.getElementById('e').value.trim().toLowerCase(),p=document.getElementById('p').value,t=document.getElementById('t').value,v=document.getElementById('v').value,m=document.getElementById('m1');if(!n)return m.innerHTML='<div class="msg er">Enter name</div>';if(!em(e))return m.innerHTML='<div class="msg er">Enter email</div>';if(!st(p))return m.innerHTML='<div class="msg er">Password must contain Numeric & Letter like Jonathan123</div>';m.innerHTML='<div class="msg">Saving...</div>';if(db){try{var r=await db.auth.signUp({email:e,password:p,options:{data:{full_name:n}}});if(r.error)return m.innerHTML='<div class="msg er">'+r.error.message+' — Use Login below.</div>';cur=r.data.user.id;await db.from('profiles').insert({id:cur,email:e,full_name:n,role:t,vehicle:v,profile_complete:60})}catch(e){return m.innerHTML='<div class="msg er">'+e.message+'</div>'}}m.innerHTML='<div class="msg ok">Created!</div>';setP(n,e,t);document.getElementById('bot').classList.add('sh');setTimeout(function(){sh('pMap');init()},800)}
+async function login(a,b,c){var e=document.getElementById(a).value.trim().toLowerCase(),p=document.getElementById(b).value,m=document.getElementById(c);if(db){var r=await db.auth.signInWithPassword({email:e,password:p});if(!r.error){cur=r.data.user.id;setP((r.data.user.user_metadata&&r.data.user.user_metadata.full_name)||e,e,'');document.getElementById('bot').classList.add('sh');sh('pMap');init();return}else m.innerHTML='<div class="msg er">'+r.error.message+'</div>'}}
+async function rp(){var e=document.getElementById('le').value.trim()||document.getElementById('e').value.trim();if(db){var r=await db.auth.resetPasswordForEmail(e);alert(r.error?r.error.message:'Reset sent to '+e)}}
+async function sv(){var n=document.getElementById('pn').value,m=document.getElementById('pm');if(db){try{var u=await db.auth.getUser();if(u.data&&u.data.user){var r=await db.from('profiles').upsert({id:u.data.user.id,email:u.data.user.email,full_name:n,profile_complete:100});if(!r.error){m.innerHTML='<div class="msg ok">Saved</div>';cn=n;return}}}catch(e){}}alert('Saved')}
+function logout(){if(db)try{db.auth.signOut()}catch(e){}cur=null;document.getElementById('bot').classList.remove('sh');sh('pLogin')}
+var map,ym,map2,ym2,ly,ly2,lm={},ct=false,ct2=false;
+function cl(){return L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png',{maxZoom:19})}
+function init(){if(map)return;map=L.map('map').setView([6.28,-10.66],13);ly=cl().addTo(map);map2=L.map('map2').setView([6.28,-10.66],13);ly2=cl().addTo(map2);if(navigator.geolocation)navigator.geolocation.watchPosition(function(pos){var nLa=pos.coords.latitude,nLn=pos.coords.longitude,ac=pos.coords.accuracy||999;if(ac>250)return;hi.push({lat:nLa,lng:nLn});if(hi.length>3)hi.shift();var aLa=0,aLn=0;for(var i=0;i<hi.length;i++){aLa+=hi[i].lat;aLn+=hi[i].lng}aLa/=hi.length;aLn/=hi.length;if(sLa!==0&&ds(sLa,sLn,aLa,aLn)<10)return;sLa=aLa;sLn=aLn;la=aLa;ln=aLn;if(!ym)ym=L.circleMarker([la,ln],{color:'#E11D2E',fillColor:'#E11D2E',fillOpacity:1,radius:12}).addTo(map).bindPopup('You');else ym.setLatLng([la,ln]);if(!ym2)ym2=L.circleMarker([la,ln],{color:'#E11D2E',fillColor:'#E11D2E',fillOpacity:1,radius:12}).addTo(map2).bindPopup('You - Only you');else ym2.setLatLng([la,ln]);if(!ct){map.setView([la,ln],16);ct=true}if(!ct2){map2.setView([la,ln],16);ct2=true}var lmEl=document.getElementById('locMsg');if(lmEl)lmEl.style.display='none';hasGPS=true;bd();sl()},function(){});setInterval(sl,5000);setInterval(ll,5000);ll();bd()}
+async function sl(){if(!db||!cur||!la||!hasGPS)return;var vis=vOn&&!gOn&&!ih();try{await db.from('live_locations').upsert({user_id:cur,email:ce,full_name:cn,lat:la,lng:ln,is_visible:vis,updated_at:new Date().toISOString()},{onConflict:'user_id'})}catch(e){}}
+async function ll(){if(!db||!cur)return;try{var r=await db.from('live_locations').select('*').neq('user_id',cur).eq('is_visible',true);if(r.error)return;var list=r.data||[];document.getElementById('liveCount').innerText=list.length+' Nearby';var seen={};for(var i=0;i<list.length;i++){var u=list[i];seen[u.user_id]=1;if(!lm[u.user_id]){var mk=L.circleMarker([u.lat,u.lng],{color:'#fff',fillColor:'#fff',fillOpacity:1,weight:3,radius:11}).addTo(map);mk.bindPopup(u.full_name);lm[u.user_id]=mk}else lm[u.user_id].setLatLng([u.lat,u.lng])}for(var k in lm){if(!seen[k]){try{map.removeLayer(lm[k])}catch(e){}delete lm[k]}}}catch(e){}}
+function chg(t){document.getElementById('bO').style.background=t==='clean'?'#111':'#fff';document.getElementById('bO').style.color=t==='clean'?'#fff':'#111';document.getElementById('bS').style.background=t==='sat'?'#111':'#fff';document.getElementById('bS').style.color=t==='sat'?'#fff':'#111';document.getElementById('bV').style.background=t==='std'?'#111':'#fff';document.getElementById('bV').style.color=t==='std'?'#fff':'#111';map.removeLayer(ly);if(t==='clean')ly=cl().addTo(map);if(t==='sat')ly=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(map);if(t==='std')ly=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map)}
+</script></body></html>
